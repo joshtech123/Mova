@@ -28,7 +28,7 @@ create table if not exists public.member_bank_accounts (
 create table if not exists public.premium_payments (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles(id) on delete cascade,
-  amount_kobo bigint not null check (amount_kobo = 1200000),
+  amount_kobo bigint not null check (amount_kobo = 1000000),
   transfer_reference text not null unique,
   status text not null default 'pending' check (status in ('pending','confirmed','rejected')),
   verified_by uuid references public.profiles(id),

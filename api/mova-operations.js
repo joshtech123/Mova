@@ -165,7 +165,7 @@ export default async function handler(req, res) {
         }
       }
       const inserted = await supabase('/rest/v1/premium_payments', {
-        method: 'POST', body: { user_id: member.profile.id, amount_kobo: 1200000, transfer_reference: reference, proof_path: proofPath, status: 'pending' }, prefer: 'return=representation',
+        method: 'POST', body: { user_id: member.profile.id, amount_kobo: 1000000, transfer_reference: reference, proof_path: proofPath, status: 'pending' }, prefer: 'return=representation',
       });
       return json(res, 201, { payment: inserted?.[0] || null, message: 'Payment submission saved for admin review. Premium remains pending until the bank credit is verified.' });
     }

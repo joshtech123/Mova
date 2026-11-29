@@ -222,7 +222,7 @@ export interface Transaction {
 }
 
 export interface PlatformSettings {
-  premiumActivationFee: number; // ₦12,000
+  premiumActivationFee: number; // ₦10,000
   directReferralCommission: number; // ₦9,000
   indirectReferral1Commission: number; // ₦300
   indirectReferral2Commission: number; // ₦100
@@ -233,7 +233,7 @@ export interface PlatformSettings {
   chatDailyRewardAmount: number; // ₦2,000
   talkingStageRewardAmount: number; // ₦5,000
   dailyTaskRewardAmount: number; // ₦1,000
-  minWithdrawalAmount: number; // configurable e.g. ₦5,000
+  minWithdrawalAmount: number; // ₦12,000
   withdrawalFeePercentage: number; // 1.5%
   withdrawalFlatFee: number; // ₦100
   maxDailyEarningCap: number; // ₦50,000 conditional cap

@@ -1,7 +1,7 @@
 import { VideoTask, QuizQuestion, ClickTask, ChatUser, PlatformSettings } from '../types/index';
 
 export const INITIAL_SETTINGS: PlatformSettings = {
-  premiumFee: 12000,
+  premiumFee: 10000,
   videoReward: 2000,
   quizReward: 1000,
   clickReward: 1000,
@@ -11,7 +11,7 @@ export const INITIAL_SETTINGS: PlatformSettings = {
   directReferralCommission: 9000,
   firstIndirectCommission: 300,
   secondIndirectCommission: 100,
-  minWithdrawal: 5000,
+  minWithdrawal: 12000,
   withdrawalEnabled: true,
   maxDailyEarningsLimit: 50000,
 };
@@ -119,11 +119,11 @@ export const INITIAL_QUIZ: QuizQuestion[] = [
   {
     id: 'quiz-5',
     question: 'What is the one-time activation fee for MOVA Premium membership?',
-    options: ['₦12,000', '₦10,000', '₦25,000', '₦50,000'],
+    options: ['₦10,000', '₦15,000', '₦25,000', '₦50,000'],
     correctIndex: 0,
     reward: 1000,
     category: 'MOVA Platform',
-    explanation: 'MOVA Premium has a single, transparent activation fee of ₦12,000.',
+    explanation: 'MOVA Premium has a single, transparent activation fee of ₦10,000.',
   },
   {
     id: 'quiz-6',

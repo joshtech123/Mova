@@ -19,7 +19,7 @@ alter table public.profiles
 create table if not exists public.premium_payments (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles(id) on delete cascade,
-  amount_kobo bigint not null default 1200000 check (amount_kobo = 1200000),
+  amount_kobo bigint not null default 1000000 check (amount_kobo = 1000000),
   transfer_reference text not null,
   proof_path text,
   status text not null default 'pending' check (status in ('pending','confirmed','rejected')),
@@ -233,7 +233,7 @@ begin
   select * into v_profile from public.profiles where id = p_user_id for update;
   if not found then raise exception 'Member profile not found'; end if;
   if v_profile.membership_status <> 'premium' then raise exception 'Upgrade to MOVA Premium before withdrawing'; end if;
-  if p_amount_kobo is null or p_amount_kobo < 500000 then raise exception 'Minimum withdrawal amount is ₦5,000'; end if;
+  if p_amount_kobo is null or p_amount_kobo < 1200000 then raise exception 'Minimum withdrawal amount is ₦12,000'; end if;
   if p_wallet_source not in ('task','referral','welcome_pack') then raise exception 'Invalid wallet source'; end if;
   if p_bank_name is null or length(trim(p_bank_name)) = 0 or p_account_number !~ '^[0-9]{10}$' or p_account_name is null or length(trim(p_account_name)) = 0 then
     raise exception 'Enter valid bank and account details';

@@ -73,7 +73,7 @@ Admin actions:
 - Account name: MOVA DIGITAL HUB
 - Account number: 3004611364
 - Bank: KUDA MICROFINANCE BANK
-- Premium upgrade: ₦12,000
+- Premium upgrade: ₦10,000
 
 ## MOVA official Telegram channel
 

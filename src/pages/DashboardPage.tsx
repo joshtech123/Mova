@@ -190,7 +190,7 @@ export const DashboardPage: React.FC = () => {
         </div>
       </a>
 
-      {/* 3. THREE STATISTICS CARDS (Total Tasks, Referral Balance, Total Earned) */}
+      {/* 3. THREE STATISTICS CARDS (Total Tasks, Sales Earnings, Total Earned) */}
       <div className="grid grid-cols-3 gap-3">
         {/* Total Tasks */}
         <div className="bg-white p-4 rounded-3xl border border-slate-100 shadow-xs flex flex-col justify-between">
@@ -204,10 +204,10 @@ export const DashboardPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Referral Balance */}
+        {/* Sales Earnings */}
         <div className="bg-white p-4 rounded-3xl border border-slate-100 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between text-slate-400">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">REFERRAL</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">SALES EARNINGS</span>
             <TrendingUp className="w-4 h-4 text-emerald-600" />
           </div>
           <div className="mt-2">
@@ -536,7 +536,7 @@ export const DashboardPage: React.FC = () => {
             <div className="my-4 text-xs text-slate-600 space-y-2 text-left bg-slate-50 p-4 rounded-2xl">
               <p>🎉 Welcome to MOVA! Your account is ready for action.</p>
               <p>
-                ⚡ Activate MOVA Premium (₦12,000) to access unrestricted withdrawals straight to your Nigerian bank.
+                ⚡ Activate MOVA Premium (₦10,000) to access unrestricted withdrawals straight to your Nigerian bank.
               </p>
               <p>👉 One-time activation unlocks video rewards, quiz rewards, and referral bonuses.</p>
             </div>

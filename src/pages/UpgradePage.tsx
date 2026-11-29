@@ -99,7 +99,7 @@ export const UpgradePage: React.FC = () => {
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-white">Activate MOVA Premium</h1>
         <p className="text-xs sm:text-sm text-slate-300 mt-1.5 max-w-xl leading-relaxed">
-          Upgrade your account with a single, one-time payment of ₦12,000 to unlock high-yield tasks, verified Nigerian
+          Upgrade your account with a single, one-time payment of ₦10,000 to unlock high-yield tasks, verified Nigerian
           bank cashouts, and member credit eligibility.
         </p>
 

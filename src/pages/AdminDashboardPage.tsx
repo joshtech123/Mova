@@ -60,9 +60,9 @@ export const AdminDashboardPage: React.FC = () => {
   const [clickReward, setClickReward] = useState(platformSettings.clickRewardAmount);
   const [talkingReward, setTalkingReward] = useState(platformSettings.talkingStageRewardAmount);
   const [chatReward, setChatReward] = useState(platformSettings.chatDailyRewardAmount);
-  const [minWd, setMinWd] = useState(platformSettings.minWithdrawalAmount);
+  const [minWd, setMinWd] = useState(Math.max(platformSettings.minWithdrawalAmount, 12000));
   const [directRefComm, setDirectRefComm] = useState(platformSettings.directReferralCommission);
-  const [premiumFee, setPremiumFee] = useState(platformSettings.premiumActivationFee);
+  const [premiumFee, setPremiumFee] = useState(10000);
 
   // New task creation states
   const [newVideoTitle, setNewVideoTitle] = useState('');
@@ -352,7 +352,8 @@ export const AdminDashboardPage: React.FC = () => {
               <input
                 type="number"
                 value={minWd}
-                onChange={(e) => setMinWd(Number(e.target.value))}
+                min={12000}
+                onChange={(e) => setMinWd(Math.max(12000, Number(e.target.value)))}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold"
               />
             </div>
@@ -372,7 +373,8 @@ export const AdminDashboardPage: React.FC = () => {
               <input
                 type="number"
                 value={premiumFee}
-                onChange={(e) => setPremiumFee(Number(e.target.value))}
+                min={10000}
+                onChange={(e) => setPremiumFee(10000)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold"
               />
             </div>
@@ -456,7 +458,7 @@ export const AdminDashboardPage: React.FC = () => {
       {activeTab === 'premiums' && (
         <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-4 text-xs">
           <h3 className="font-black text-base text-slate-900">
-            Premium Membership Proof Submissions (₦12,000)
+            Premium Membership Proof Submissions (₦10,000)
           </h3>
 
           {premiumPayments.length === 0 ? (

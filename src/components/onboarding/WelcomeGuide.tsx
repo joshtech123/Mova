@@ -5,7 +5,7 @@ import { useApp } from '../../context/AppContext';
 const steps = [
   { page: 'profile', title: '1/3 · Set up your profile', body: 'Add your correct personal details so your MOVA account is ready to use.', action: 'Open profile' },
   { page: 'withdrawal', title: '2/3 · Add your bank details', body: 'Add your own bank account and verify the account name before requesting a payout.', action: 'Set up bank details' },
-  { page: 'upgrade', title: '3/3 · Unlock MOVA Premium', body: 'Premium unlocks eligible member activities, referrals and additional features. Review the ₦12,000 fee and terms before paying.', action: 'View Premium' },
+  { page: 'upgrade', title: '3/3 · Unlock MOVA Premium', body: 'Premium unlocks eligible member activities, referrals and additional features. Review the ₦10,000 fee and terms before paying.', action: 'View Premium' },
 ];
 
 export const WelcomeGuide: React.FC = () => {

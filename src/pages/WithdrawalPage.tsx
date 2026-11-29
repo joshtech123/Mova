@@ -72,7 +72,7 @@ export const WithdrawalPage: React.FC = () => {
           <AlertCircle className="w-5 h-5 text-orange-600 shrink-0 mt-0.5" />
           <div>
             <h2 className="font-bold text-sm text-orange-950">Your ₦9,100 welcome bonus is locked for withdrawals</h2>
-            <p className="text-xs leading-5 text-orange-800 mt-1">Free accounts can view the welcome bonus in their wallet, but must upgrade to MOVA Premium for ₦12,000 before withdrawing it.</p>
+            <p className="text-xs leading-5 text-orange-800 mt-1">Free accounts can view the welcome bonus in their wallet, but must upgrade to MOVA Premium for ₦10,000 before withdrawing it.</p>
           </div>
         </section>
       )}
@@ -90,7 +90,7 @@ export const WithdrawalPage: React.FC = () => {
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-2">Select wallet</label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              {([['task', 'Task earnings', wallet.taskBalance], ['referral', 'Referral earnings', wallet.referralBalance], ['welcome_pack', 'Welcome bonus', wallet.welcomePackBalance]] as [WalletSource, string, number][]).map(([key, label, balance]) => (
+              {([['task', 'Task earnings', wallet.taskBalance], ['referral', 'Sales earnings', wallet.referralBalance], ['welcome_pack', 'Welcome bonus', wallet.welcomePackBalance]] as [WalletSource, string, number][]).map(([key, label, balance]) => (
                 <button key={key} type="button" onClick={() => setSelectedWallet(key)} className={`p-3.5 rounded-2xl border text-left transition-all ${selectedWallet === key ? 'border-[#2457F5] bg-blue-50 ring-2 ring-blue-100' : 'border-slate-200 hover:border-slate-300'}`}>
                   <p className="text-[11px] text-slate-500 uppercase font-semibold">{label}</p>
                   <p className="text-base font-black text-slate-900 mt-1">₦{balance.toLocaleString()}</p>
@@ -158,7 +158,7 @@ export const WithdrawalPage: React.FC = () => {
           <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl">
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-100 text-orange-600"><Wallet className="h-6 w-6" /></div>
             <h2 id="withdraw-upgrade-title" className="text-center text-lg font-black text-slate-900">Upgrade to withdraw</h2>
-            <p className="mt-2 text-center text-sm leading-6 text-slate-600">Your ₦9,100 welcome bonus stays in your wallet, but free accounts cannot withdraw. Upgrade to MOVA Premium for ₦12,000 to unlock withdrawals.</p>
+            <p className="mt-2 text-center text-sm leading-6 text-slate-600">Your welcome bonus stays in your wallet, but free accounts cannot withdraw. Upgrade to MOVA Premium for ₦10,000 to unlock withdrawals.</p>
             <button onClick={() => { setShowUpgradePopup(false); setCurrentPage('upgrade'); }} className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#2457F5] px-4 py-3 text-sm font-bold text-white hover:bg-blue-700">Upgrade to Premium <ArrowRight className="h-4 w-4" /></button>
             <button onClick={() => setShowUpgradePopup(false)} className="mt-2 w-full rounded-2xl px-4 py-3 text-sm font-semibold text-slate-500 hover:bg-slate-50">Maybe later</button>
           </div>

@@ -1,6 +1,6 @@
 # MOVA homepage update
 
-- Removed the ₦12,000 Premium price and activation-fee wording from the public homepage.
+- Removed the ₦10,000 Premium price and activation-fee wording from the public homepage.
 - Kept Premium as a separate membership option, with the homepage CTA routing to the dedicated upgrade page.
 - Kept the existing Premium upgrade flow and its pricing page unchanged.
 - Replaced the hand-drawn logo components with crops from the official MOVA logo artwork supplied in this conversation.

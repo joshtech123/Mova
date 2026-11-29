@@ -81,7 +81,7 @@ export const ReferralPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. Statistics Cards (Total, Active, Qualified, Referral Balance) */}
+      {/* 3. Statistics Cards (Total, Active, Qualified, Sales Earnings) */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white p-4 rounded-3xl border border-slate-100 shadow-xs">
           <span className="text-[10px] uppercase font-bold text-slate-400">Total Referrals</span>
@@ -102,7 +102,7 @@ export const ReferralPage: React.FC = () => {
         </div>
 
         <div className="bg-white p-4 rounded-3xl border border-slate-100 shadow-xs">
-          <span className="text-[10px] uppercase font-bold text-slate-400">Referral Balance</span>
+          <span className="text-[10px] uppercase font-bold text-slate-400">Sales Earnings</span>
           <p className="text-2xl font-black text-[#FF6B00] mt-1">
             ₦{wallet.referralBalance.toLocaleString()}
           </p>

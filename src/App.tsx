@@ -101,7 +101,7 @@ const AppContent: React.FC = () => {
       break;
     case 'upgrade':
       pageTitle = 'MOVA Premium Upgrade';
-      pageSubtitle = 'Single one-time activation: ₦12,000';
+      pageSubtitle = 'Single one-time activation: ₦10,000';
       break;
     case 'referral':
       pageTitle = 'Referral Program';
