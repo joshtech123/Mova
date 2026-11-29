@@ -105,12 +105,33 @@ async function generateReply(chatType, personality, history, newMessage) {
     const error = new Error(friendly);
     error.status = response.status === 429 ? 429 : 502; throw error;
   }
+  // The REST Interactions API returns the generated answer inside `steps`,
+  // not `output`. Read the final model_output text blocks from that timeline.
   const outputText = typeof payload.output_text === 'string' ? payload.output_text : '';
-  const outputParts = Array.isArray(payload.output)
-    ? payload.output.filter((item) => item.type === 'model_output').flatMap((item) => item.content || []).map((part) => part.text || '').join('')
+  const steps = Array.isArray(payload.steps) ? payload.steps : [];
+  const stepText = steps
+    .filter((step) => step?.type === 'model_output')
+    .flatMap((step) => Array.isArray(step.content) ? step.content : [])
+    .filter((part) => part?.type === 'text' && typeof part.text === 'string')
+    .map((part) => part.text)
+    .join('');
+  const legacyOutputText = Array.isArray(payload.output)
+    ? payload.output.filter((item) => item?.type === 'model_output')
+        .flatMap((item) => item.content || [])
+        .map((part) => part?.text || '').join('')
     : '';
-  const answer = (outputText || outputParts).trim();
-  if (!answer) { const error = new Error('MOVA AI could not generate a reply. Please try again.'); error.status = 502; throw error; }
+  const answer = (outputText || stepText || legacyOutputText).trim();
+  if (!answer) {
+    const status = payload.status || 'unknown';
+    const detail = status === 'failed'
+      ? 'Google Gemini reported that the interaction failed.'
+      : status === 'incomplete'
+        ? 'Google Gemini returned an incomplete response. Please try again.'
+        : 'Google Gemini returned no text output. Please check the Vercel function logs for the interaction response.';
+    const error = new Error(detail);
+    error.status = 502;
+    throw error;
+  }
   return answer;
 }
 

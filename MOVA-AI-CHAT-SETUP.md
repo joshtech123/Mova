@@ -39,3 +39,8 @@ Gemini's free tier has model/project-specific quotas and can return HTTP 429 whe
 4. Test with a Premium test member: one message in Chat with Robot, then one in Talking Stage. Confirm both receive contextual AI replies and each qualifying message creates one ₦100 wallet-ledger credit.
 5. Test with a Standard member and confirm the API returns 403 and the UI routes them to Upgrade.
 6. Test the 100-message daily limit in a controlled test account before promoting the feature broadly.
+
+
+## Interactions API response parsing fix
+
+The REST Interactions API returns generated text in `steps[]` entries where `type` is `model_output`, and each text block is in `content[]` with `type: text`. The backend now reads this documented response structure. This fixes the empty-reply error caused by looking for a legacy `output` field.
