@@ -209,6 +209,21 @@ export default async function handler(req, res) {
       return json(res, 201, { withdrawal: result, message: 'Withdrawal request submitted and marked Processing.' });
     }
 
+    if (action === 'admin-downgrade-member') {
+      const admin = await requireAdmin(req);
+      if (admin.error) return json(res, admin.status, { error: admin.error });
+      const memberId = String(req.body.memberId || '').trim();
+      const reason = String(req.body.reason || '').trim();
+      if (!memberId) return json(res, 400, { error: 'Select a member to downgrade.' });
+      if (memberId === admin.profile.id) return json(res, 400, { error: 'You cannot downgrade your own administrator account.' });
+      if (reason.length < 5 || reason.length > 500) return json(res, 400, { error: 'Enter a reason of at least 5 characters.' });
+      const result = await supabase('/rest/v1/rpc/mova_admin_downgrade_member', {
+        method: 'POST',
+        body: { p_admin_id: admin.profile.id, p_member_id: memberId, p_reason: reason },
+      });
+      return json(res, 200, { member: result, message: 'Member downgraded to Standard. Existing payment and wallet records were preserved.' });
+    }
+
     if (action === 'admin-review-premium' || action === 'admin-review-withdrawal' || action === 'admin-review-loan') {
       const admin = await requireAdmin(req);
       if (admin.error) return json(res, admin.status, { error: admin.error });
@@ -227,7 +242,24 @@ export default async function handler(req, res) {
           p_notes: String(req.body.notes || ''),
         },
       });
-      return json(res, 200, { record: result });
+
+      // Verify the durable membership update after the database review function returns.
+      // This is deliberately server-side and only runs for an authenticated admin action.
+      if (isPremium && decision === 'confirmed') {
+        const paymentId = encodeURIComponent(String(req.body.id || ''));
+        const paymentRows = await supabase(`/rest/v1/premium_payments?id=eq.${paymentId}&select=user_id,status&limit=1`);
+        const payment = paymentRows?.[0];
+        if (!payment || payment.status !== 'confirmed') throw new Error('Payment confirmation could not be verified. Premium was not activated.');
+        const profileRows = await supabase(`/rest/v1/profiles?id=eq.${encodeURIComponent(payment.user_id)}&select=id,membership_status&limit=1`);
+        if (!profileRows?.[0]) throw new Error('Payment is confirmed, but the member profile could not be found.');
+        if (profileRows[0].membership_status !== 'premium') {
+          await supabase(`/rest/v1/profiles?id=eq.${encodeURIComponent(payment.user_id)}`, {
+            method: 'PATCH', body: { membership_status: 'premium', premium_activated_at: new Date().toISOString() },
+            prefer: 'return=minimal',
+          });
+        }
+      }
+      return json(res, 200, { record: result, membershipActivated: isPremium && decision === 'confirmed' });
     }
 
     return json(res, 400, { error: 'Unknown MOVA operation.' });

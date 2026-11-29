@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AlertCircle, CheckCircle2, Clock3, RefreshCw, ShieldCheck, Users, Wallet, CreditCard, ArrowDownToLine, FileText } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Clock3, RefreshCw, ShieldCheck, Users, Wallet, CreditCard, ArrowDownToLine, FileText, UserRoundMinus } from 'lucide-react';
 import { getSavedSession } from '../lib/supabaseAuth';
 import { useApp } from '../context/AppContext';
 
@@ -56,6 +56,32 @@ export const AdminPage: React.FC = () => {
     } finally { setBusyId(''); }
   };
 
+  const downgradeMember = async (member: any) => {
+    if (member.membership_status !== 'premium') return;
+    const confirmed = window.confirm(`Downgrade ${member.full_name || member.email || 'this member'} to Standard? Premium-only features will be locked. Existing payment and wallet records will NOT be deleted or refunded.`);
+    if (!confirmed) return;
+    const reason = window.prompt('Why are you downgrading this member? This reason will be saved in the audit log:') || '';
+    if (reason.trim().length < 5) {
+      addToast({ type: 'error', title: 'Reason required', message: 'Enter a reason of at least 5 characters. No change was made.' });
+      return;
+    }
+    const session = getSavedSession();
+    if (!session?.access_token) return;
+    setBusyId(member.id);
+    try {
+      const response = await fetch('/api/mova-operations', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ action: 'admin-downgrade-member', memberId: member.id, reason: reason.trim() }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Could not downgrade this member.');
+      addToast({ type: 'success', title: 'Membership downgraded', message: 'The member is now on Standard. Existing financial records were preserved.' });
+      await load();
+    } catch (error) {
+      addToast({ type: 'error', title: 'Downgrade failed', message: error instanceof Error ? error.message : 'Please try again.' });
+    } finally { setBusyId(''); }
+  };
+
   const tabs = [
     ['overview','Overview'],['members','Members'],['payments','Premium payments'],['withdrawals','Withdrawals'],['referrals','Referrals'],['loans','Loans'],['ledger','Wallet ledger'],['audit','Audit log'],
   ] as const;
@@ -79,7 +105,7 @@ export const AdminPage: React.FC = () => {
       <div className="rounded-2xl bg-white border p-5"><h2 className="font-bold">Financial figures</h2><p className="text-xs text-slate-500 mt-1">Values are calculated from confirmed payment records and saved withdrawal requests. Pending amounts are not counted as paid.</p><div className="grid sm:grid-cols-2 gap-4 mt-4"><div><div className="text-xs text-slate-500">Completed withdrawals</div><div className="text-xl font-black">{money(o.completedWithdrawals)}</div></div><div><div className="text-xs text-slate-500">Approved wallet credits, gross</div><div className="text-xl font-black">{money(o.approvedLedgerCredits)}</div></div></div></div>
     </>}
 
-    {tab==='members' && <div className="rounded-2xl bg-white border overflow-x-auto"><table className="w-full text-left text-xs"><thead className="bg-slate-50 text-slate-500"><tr>{['Member','Email','Username','Membership','Joined'].map(x=><th className="p-3" key={x}>{x}</th>)}</tr></thead><tbody>{data.members.map(m=><tr className="border-t" key={m.id}><td className="p-3 font-bold">{m.full_name}</td><td className="p-3">{m.email||'Email unavailable'}</td><td className="p-3">@{m.username}</td><td className="p-3">{m.membership_status}</td><td className="p-3">{new Date(m.created_at).toLocaleDateString()}</td></tr>)}</tbody></table></div>}
+    {tab==='members' && <div className="rounded-2xl bg-white border overflow-x-auto"><table className="w-full text-left text-xs"><thead className="bg-slate-50 text-slate-500"><tr>{['Member','Email','Username','Membership','Joined','Action'].map(x=><th className="p-3" key={x}>{x}</th>)}</tr></thead><tbody>{data.members.map(m=><tr className="border-t" key={m.id}><td className="p-3 font-bold">{m.full_name}</td><td className="p-3">{m.email||'Email unavailable'}</td><td className="p-3">@{m.username}</td><td className="p-3"><span className={m.membership_status==='premium'?'text-emerald-700 font-bold':'text-slate-500'}>{m.membership_status}</span></td><td className="p-3">{new Date(m.created_at).toLocaleDateString()}</td><td className="p-3">{m.membership_status==='premium' ? <button disabled={busyId===m.id} onClick={()=>downgradeMember(m)} className="inline-flex items-center gap-1 rounded-lg bg-rose-50 text-rose-700 px-3 py-2 font-bold disabled:opacity-50"><UserRoundMinus className="h-3.5 w-3.5"/>Downgrade</button> : <span className="text-slate-400">Standard</span>}</td></tr>)}</tbody></table></div>}
 
     {tab==='payments' && <div className="space-y-3">{data.premiumPayments.length===0?<Empty text="No Premium payment submissions have been recorded."/>:data.premiumPayments.map(p=><div key={p.id} className="rounded-2xl border bg-white p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3"><div><div className="font-bold text-sm">{money(p.amount_kobo,true)} · {p.transfer_reference}</div><div className="text-xs text-slate-500 mt-1">Member: {data.members.find(m=>m.id===p.user_id)?.email||p.user_id} · {new Date(p.created_at).toLocaleString()}</div><div className="text-xs mt-1">Status: <strong>{p.status}</strong></div>{p.proof_url&&<a className="inline-block mt-2 text-blue-600 underline" href={p.proof_url} target="_blank" rel="noreferrer">View submitted receipt</a>}</div>{p.status==='pending'&&<div className="flex gap-2"><button disabled={busyId===p.id} onClick={()=>review('admin-review-premium',p.id,'confirmed')} className="rounded-xl bg-emerald-600 text-white px-3 py-2 text-xs font-bold">Confirm bank credit</button><button disabled={busyId===p.id} onClick={()=>review('admin-review-premium',p.id,'rejected')} className="rounded-xl bg-rose-50 text-rose-700 px-3 py-2 text-xs font-bold">Reject</button></div>}</div>)}</div>}
 

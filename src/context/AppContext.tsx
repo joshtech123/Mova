@@ -225,6 +225,40 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     })();
   }, []);
 
+  // Refresh the signed-in member's server-owned membership state when the app regains focus.
+  // This makes Premium access update after an administrator confirms a bank transfer,
+  // without requiring the member to sign out and back in.
+  useEffect(() => {
+    const refreshMembership = async () => {
+      const session = getSavedSession();
+      if (!session?.access_token || !session?.user?.id) return;
+      try {
+        const profile = await loadProfile(session.user.id, session.access_token);
+        setUser((current) => current && current.id === profile.id ? {
+          ...current,
+          fullName: profile.full_name || current.fullName,
+          username: profile.username || current.username,
+          role: profile.role || current.role,
+          membershipStatus: profile.membership_status === 'premium' ? 'premium' : 'unactivated',
+          isPremium: profile.membership_status === 'premium',
+          activatedAt: profile.premium_activated_at || current.activatedAt,
+        } : current);
+      } catch {
+        // Keep the current session state if a temporary profile refresh fails.
+      }
+    };
+    const onFocus = () => { void refreshMembership(); };
+    const onVisibility = () => { if (document.visibilityState === 'visible') void refreshMembership(); };
+    const refreshTimer = window.setInterval(() => { if (document.visibilityState === 'visible') void refreshMembership(); }, 30000);
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.clearInterval(refreshTimer);
+    };
+  }, []);
+
   // Load from local storage
   useEffect(() => {
     try {
@@ -237,7 +271,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (parsed.referrals) setReferrals(parsed.referrals);
         if (parsed.withdrawals) setWithdrawals(parsed.withdrawals);
         if (parsed.loans) setLoans(parsed.loans);
-        if (parsed.settings) setSettings(parsed.settings);
+        if (parsed.settings) setSettings({ ...INITIAL_SETTINGS, ...parsed.settings, premiumFee: 10000, minWithdrawal: 12000 });
         if (parsed.talkingStages) setTalkingStages(parsed.talkingStages);
         if (parsed.chatMessages) setChatMessages(parsed.chatMessages);
       }
@@ -623,7 +657,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const adminUpdateSettings = (newSettings: Partial<PlatformSettings>) => {
-    setSettings((prev) => ({ ...prev, ...newSettings }));
+    setSettings((prev) => ({ ...prev, ...newSettings, premiumFee: 10000, minWithdrawal: 12000 }));
     addToast({
       type: 'success',
       title: 'Settings Saved',
