@@ -183,7 +183,7 @@ export const AdminDashboardPage: React.FC = () => {
           { id: 'rewards_config', label: 'Reward Amounts Configuration' },
           { id: 'withdrawals', label: `Withdrawal Requests (${withdrawals.filter((w) => w.status === 'pending').length})` },
           { id: 'premiums', label: `Premium Payments (${premiumPayments.filter((p) => p.status === 'pending').length})` },
-          { id: 'talking_stages', label: `Talking Stages (${talkingStages.filter((t) => t.milestoneStatus === 'under_review').length})` },
+          { id: 'talking_stages', label: 'AI Chat Rewards' },
           { id: 'loans', label: `Loans (${loans.filter((l) => l.status === 'pending').length})` },
           { id: 'users', label: `User Management (${users.length})` },
           { id: 'tasks_mgmt', label: 'Tasks & Quizzes' },
@@ -328,7 +328,7 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Talking Stage Milestone (₦)</label>
+              <label className="font-bold text-slate-700 block mb-1">AI Chat Message Reward (₦)</label>
               <input
                 type="number"
                 value={talkingReward}
@@ -338,7 +338,7 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Daily Global Chat Reward (₦)</label>
+              <label className="font-bold text-slate-700 block mb-1">AI Chat Message Reward (₦)</label>
               <input
                 type="number"
                 value={chatReward}
@@ -509,51 +509,11 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 5: TALKING STAGE VERIFICATION */}
+      {/* TAB 5: AI CHAT REWARD ACTIVITY */}
       {activeTab === 'talking_stages' && (
-        <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-4 text-xs">
-          <h3 className="font-black text-base text-slate-900">Talking Stage Milestones (₦5,000)</h3>
-
-          <div className="space-y-3">
-            {talkingStages.map((stage) => (
-              <div
-                key={stage.id}
-                className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4"
-              >
-                <div>
-                  <h4 className="font-bold text-sm text-slate-900">
-                    Partner: {stage.partnerName} (@{stage.partnerUsername})
-                  </h4>
-                  <p className="text-slate-500 mt-0.5">
-                    {stage.daysActive} Days Active • {stage.messagesCount} Messages • {stage.proofStory}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  {stage.milestoneStatus === 'under_review' || stage.milestoneStatus === 'active' ? (
-                    <>
-                      <button
-                        onClick={() => adminVerifyTalkingStage(stage.id, true)}
-                        className="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700"
-                      >
-                        Approve (₦5,000)
-                      </button>
-                      <button
-                        onClick={() => adminVerifyTalkingStage(stage.id, false)}
-                        className="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white font-bold hover:bg-rose-700"
-                      >
-                        Reject
-                      </button>
-                    </>
-                  ) : (
-                    <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase bg-slate-200 text-slate-700">
-                      {stage.milestoneStatus}
-                    </span>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
+        <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-3 text-xs">
+          <h3 className="font-black text-base text-slate-900">AI Chat Rewards</h3>
+          <p className="text-slate-500">Qualifying messages in Chat with Robot and Talking Stage are credited automatically at ₦100 each, with a shared maximum of 100 messages per member per UTC day. Review individual credits in Wallet Ledger.</p>
         </div>
       )}
 

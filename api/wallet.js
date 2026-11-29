@@ -53,6 +53,7 @@ export default async function handler(req, res) {
         : activity.includes('click') ? 'click'
         : activity.includes('game') ? 'game'
         : activity.includes('talking') ? 'talking_stage'
+        : activity.startsWith('ai_chat') ? 'chat'
         : activity.includes('daily') ? 'daily_task'
         : activity === 'welcome_bonus' ? 'upgrade' : 'daily_task';
       return {

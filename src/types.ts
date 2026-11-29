@@ -231,7 +231,7 @@ export interface PlatformSettings {
   quizRewardAmount: number; // ₦1,000
   clickRewardAmount: number; // ₦1,000
   chatDailyRewardAmount: number; // ₦2,000
-  talkingStageRewardAmount: number; // ₦5,000
+  talkingStageRewardAmount: number; // Legacy setting, no longer used for AI chat rewards
   dailyTaskRewardAmount: number; // ₦1,000
   minWithdrawalAmount: number; // ₦12,000
   withdrawalFeePercentage: number; // 1.5%

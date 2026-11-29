@@ -34,11 +34,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
 
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'chat', label: 'Global Chat', icon: MessageCircle, badge: '₦2k/day' },
+    { id: 'chat', label: 'Chat with Robot', icon: MessageCircle, badge: '₦100/msg' },
     { id: 'watch-videos', label: 'Watch Videos', icon: Video, badge: '₦2k' },
     { id: 'quiz', label: 'Quiz', icon: HelpCircle, badge: '₦1k' },
     { id: 'click-and-earn', label: 'Click and Earn', icon: MousePointerClick, badge: '₦1k' },
-    { id: 'talking-stage', label: 'Talking Stage', icon: HeartHandshake, badge: '₦5k' },
+    { id: 'talking-stage', label: 'Talking Stage', icon: HeartHandshake, badge: '₦100/msg' },
     { id: 'games', label: 'Games', icon: Gamepad2 },
     { id: 'daily-tasks', label: 'Daily Tasks', icon: CheckSquare, badge: '₦1k' },
     { id: 'earnings', label: 'Earnings History', icon: History },

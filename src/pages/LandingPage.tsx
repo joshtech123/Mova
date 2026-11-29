@@ -36,11 +36,11 @@ export const LandingPage: React.FC = () => {
     },
     {
       q: 'What is MOVA Premium?',
-      a: 'MOVA Premium is an optional membership upgrade that unlocks additional platform features, including eligible earning activities, referrals, Global Communication, Talking Stage and access to loan applications. Loan approval is subject to eligibility and assessment.',
+      a: 'MOVA Premium is an optional membership upgrade that unlocks additional platform features, including eligible earning activities, referrals, Chat with Robot, Talking Stage and access to loan applications. Loan approval is subject to eligibility and assessment.',
     },
     {
       q: 'How much can I earn per task on MOVA?',
-      a: 'Verified video tasks reward ₦2,000 each upon completion of the viewing duration; correct daily quiz answers reward ₦1,000 each; verified click and daily tasks reward ₦1,000; qualifying daily global chats reward ₦2,000; and verified talking stage milestones reward ₦5,000. Earnings depend on available funded partner campaigns and daily task limits.',
+      a: 'Verified video tasks reward ₦2,000 each upon completion of the viewing duration; correct daily quiz answers reward ₦1,000 each; verified click and daily tasks reward ₦1,000; qualifying messages in Chat with Robot and Talking Stage reward ₦100 each, up to 100 qualifying messages per member per day combined across both experiences. Earnings depend on available funded partner campaigns and daily task limits.',
     },
     {
       q: 'How do withdrawals work?',
@@ -132,9 +132,9 @@ export const LandingPage: React.FC = () => {
                 <p className="text-[10px] text-slate-400">per correct answer</p>
               </div>
               <div className="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs">
-                <p className="text-xs text-slate-500">Talking Stage</p>
-                <p className="text-lg font-extrabold text-slate-900">₦5,000</p>
-                <p className="text-[10px] text-slate-400">verified milestone</p>
+                <p className="text-xs text-slate-500">AI Chat Rewards</p>
+                <p className="text-lg font-extrabold text-slate-900">₦100</p>
+                <p className="text-[10px] text-slate-400">per qualifying message</p>
               </div>
               <div className="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs">
                 <p className="text-xs text-slate-500">Referrals</p>
@@ -290,18 +290,17 @@ export const LandingPage: React.FC = () => {
               </p>
             </div>
 
-            {/* Card 4: Global Chat */}
+            {/* Card 4: Chat with Robot */}
             <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-xs hover:shadow-md transition-shadow">
               <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
                 <MessageCircle className="w-6 h-6" />
               </div>
               <div className="flex items-center justify-between">
-                <h3 className="text-lg font-bold text-slate-900">Global Communication</h3>
-                <span className="text-xs font-bold bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full">₦2,000</span>
+                <h3 className="text-lg font-bold text-slate-900">Chat with Robot</h3>
+                <span className="text-xs font-bold bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full">₦100/message</span>
               </div>
               <p className="mt-2 text-sm text-slate-600">
-                Connect directly with members across the globe. Search by country, send instant messages, and earn daily
-                rewards for authentic interaction.
+                Have open, natural conversations with MOVA AI. Earn ₦100 for each qualifying message, within the shared daily limit.
               </p>
             </div>
 
@@ -312,11 +311,10 @@ export const LandingPage: React.FC = () => {
               </div>
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-bold text-slate-900">Talking Stage</h3>
-                <span className="text-xs font-bold bg-rose-100 text-rose-700 px-2.5 py-1 rounded-full">₦5,000</span>
+                <span className="text-xs font-bold bg-rose-100 text-rose-700 px-2.5 py-1 rounded-full">₦100/message</span>
               </div>
               <p className="mt-2 text-sm text-slate-600">
-                Build meaningful conversation streaks and reach verified dialogue milestones with community partners to
-                unlock milestone payouts.
+                Talk naturally with a romantic AI companion. Qualifying messages earn ₦100, shared with Chat with Robot under one daily limit.
               </p>
             </div>
 
@@ -336,7 +334,7 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
           <div className="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
-            <img src="/assets/mova/mova-rewards.png" alt="MOVA rewards and qualifying chat milestones" className="w-full h-auto rounded-3xl border border-slate-200 shadow-lg" loading="lazy" />
+            <img src="/assets/mova/mova-rewards.png" alt="MOVA rewards and AI chat messages" className="w-full h-auto rounded-3xl border border-slate-200 shadow-lg" loading="lazy" />
             <img src="/assets/mova/mova-global-chat.png" alt="Chat, connect and earn on MOVA" className="w-full h-auto rounded-3xl border border-slate-200 shadow-lg" loading="lazy" />
           </div>
         </div>

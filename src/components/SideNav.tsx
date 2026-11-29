@@ -33,7 +33,7 @@ export const SideNav: React.FC<SideNavProps> = ({ isOpen, onClose }) => {
 
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'global-chat', label: 'Global Chat', icon: MessageSquare },
+    { id: 'global-chat', label: 'Chat with Robot', icon: MessageSquare },
     { id: 'watch-videos', label: 'Watch Videos', icon: PlaySquare },
     { id: 'quiz', label: 'Quiz', icon: HelpCircle },
     { id: 'click-and-earn', label: 'Click and Earn', icon: MousePointerClick },
@@ -138,7 +138,7 @@ export const SideNav: React.FC<SideNavProps> = ({ isOpen, onClose }) => {
                 )}
                 {item.id === 'talking-stage' && (
                   <span className="ml-auto text-[10px] font-semibold bg-rose-500/20 text-rose-300 px-1.5 py-0.5 rounded-md">
-                    ₦5K
+                    ₦100/msg
                   </span>
                 )}
               </button>

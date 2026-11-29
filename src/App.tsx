@@ -84,12 +84,12 @@ const AppContent: React.FC = () => {
       pageSubtitle = 'Tap sponsored links and earn naira';
       break;
     case 'chat':
-      pageTitle = 'Global Communication';
-      pageSubtitle = 'Connect with community members worldwide';
+      pageTitle = 'Chat with Robot';
+      pageSubtitle = 'Have natural conversations with your AI companion';
       break;
     case 'talking-stage':
-      pageTitle = 'Talking Stage Verification';
-      pageSubtitle = 'Reach conversation milestones for ₦5,000';
+      pageTitle = 'Talking Stage';
+      pageSubtitle = 'Enjoy warm, romantic conversations with your AI companion';
       break;
     case 'games':
       pageTitle = 'Games & Contests';

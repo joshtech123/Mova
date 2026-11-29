@@ -233,7 +233,7 @@ export const DashboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 4. ACTIVITY SHORTCUT CARDS (Watch Videos, Answer Quiz, Click and Earn, Global Chat, Talking Stage) */}
+      {/* 4. ACTIVITY SHORTCUT CARDS (Watch Videos, Answer Quiz, Click and Earn, Chat with Robot, Talking Stage) */}
       <div className="space-y-3">
         {/* Watch Videos Card */}
         <div
@@ -304,7 +304,7 @@ export const DashboardPage: React.FC = () => {
           </span>
         </div>
 
-        {/* Global Chat & Talking Stage */}
+        {/* Chat with Robot & Talking Stage */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div
             onClick={() => setCurrentPage('chat')}
@@ -315,8 +315,8 @@ export const DashboardPage: React.FC = () => {
                 <HeartHandshake className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="font-bold text-slate-900 text-sm">Global Chat</h4>
-                <p className="text-xs text-slate-500">₦2,000 daily reward</p>
+                <h4 className="font-bold text-slate-900 text-sm">Chat with Robot</h4>
+                <p className="text-xs text-slate-500">₦100 per qualifying message</p>
               </div>
             </div>
             <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition-all" />
@@ -332,7 +332,7 @@ export const DashboardPage: React.FC = () => {
               </div>
               <div>
                 <h4 className="font-bold text-slate-900 text-sm">Talking Stage</h4>
-                <p className="text-xs text-slate-500">₦5,000 milestone</p>
+                <p className="text-xs text-slate-500">₦100 per qualifying message</p>
               </div>
             </div>
             <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-rose-600 group-hover:translate-x-0.5 transition-all" />
