@@ -76,22 +76,40 @@ async function generateReply(chatType, personality, history, newMessage) {
     const error = new Error('MOVA AI is not connected yet. Add GEMINI_API_KEY in Vercel Environment Variables.');
     error.status = 503; throw error;
   }
-  const model = process.env.GEMINI_CHAT_MODEL || 'gemini-2.5-flash-lite';
+  const model = process.env.GEMINI_CHAT_MODEL || 'gemini-3.5-flash-lite';
   const instructions = chatType === 'talking_stage'
     ? `You are an AI romantic companion in MOVA Talking Stage. Be transparent that you are AI; never claim to be a real human, to have a physical body, or to have a real-life relationship. Personality: ${PERSONALITIES[personality] || PERSONALITIES.sweet} Respond specifically to the member's latest message, using the conversation context. Be warm, natural, emotionally considerate and non-explicit. Never encourage dependency, isolation, financial transfers, or sharing sensitive information. Keep replies conversational and usually under 120 words.`
     : 'You are MOVA Robot, a friendly general-purpose AI companion. Respond directly and contextually to the member’s latest message, not with unrelated canned answers. You can discuss everyday life, technology, business, learning, creativity, relationships and general topics. Be honest that you are AI, do not claim access to private MOVA account data, and never claim to approve payments, loans or withdrawals. Keep replies clear and conversational, usually under 150 words.';
-  const contents = [...history.slice(-16).map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })), { role: 'user', parts: [{ text: newMessage }] }];
-  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ systemInstruction: { parts: [{ text: instructions }] }, contents, generationConfig: { temperature: chatType === 'talking_stage' ? 0.85 : 0.7, maxOutputTokens: 500 } }),
+
+  // Keep MOVA's own Supabase history as the source of truth. Send a compact
+  // stateless transcript to Google so provider-side conversation storage is off.
+  const transcript = history.slice(-16).map((m) => `${m.role === 'assistant' ? 'MOVA AI' : 'Member'}: ${m.content}`).join('\n');
+  const input = `${transcript ? `Conversation so far:\n${transcript}\n\n` : ''}Member: ${newMessage}\nMOVA AI:`;
+  const response = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify({
+      model,
+      input,
+      system_instruction: instructions,
+      store: false,
+      generation_config: { thinking_level: 'minimal', max_output_tokens: 500 },
+    }),
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
     const msg = payload.error?.message || 'The AI service is temporarily unavailable.';
-    const error = new Error(response.status === 429 ? 'MOVA AI has reached its current free usage limit. Please try again after the quota resets.' : msg);
+    let friendly = msg;
+    if (response.status === 429) friendly = 'MOVA AI has reached its current usage limit. Please try again after the quota resets.';
+    else if (response.status === 404) friendly = 'The selected Gemini model is not available to this Google AI Studio project. Check GEMINI_CHAT_MODEL and the model access in AI Studio.';
+    const error = new Error(friendly);
     error.status = response.status === 429 ? 429 : 502; throw error;
   }
-  const answer = (payload.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('').trim();
+  const outputText = typeof payload.output_text === 'string' ? payload.output_text : '';
+  const outputParts = Array.isArray(payload.output)
+    ? payload.output.filter((item) => item.type === 'model_output').flatMap((item) => item.content || []).map((part) => part.text || '').join('')
+    : '';
+  const answer = (outputText || outputParts).trim();
   if (!answer) { const error = new Error('MOVA AI could not generate a reply. Please try again.'); error.status = 502; throw error; }
   return answer;
 }

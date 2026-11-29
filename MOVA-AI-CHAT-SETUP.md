@@ -25,7 +25,7 @@ Keep these values server-side where noted:
 - `VITE_SUPABASE_PUBLISHABLE_KEY` (existing)
 - `SUPABASE_SERVICE_ROLE_KEY` (existing, server-only secret)
 - `GEMINI_API_KEY` (new, server-only secret)
-- `GEMINI_CHAT_MODEL=gemini-2.5-flash-lite` (optional; can be changed to a model enabled for the Google AI Studio project)
+- `GEMINI_CHAT_MODEL=gemini-3.5-flash-lite` (optional; can be changed to a model enabled for the Google AI Studio project)
 
 Do not add the Gemini key with a `VITE_` prefix and do not commit it to GitHub.
 
