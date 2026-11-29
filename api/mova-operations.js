@@ -100,10 +100,22 @@ async function getAdminData() {
   const completed = withdrawals.filter((w) => w.status === 'completed');
   const pending = withdrawals.filter((w) => w.status === 'processing');
   const approvedLedger = ledger.filter((r) => r.status === 'approved');
+  const positiveCredits = approvedLedger.filter((r) => Number(r.amount_kobo) > 0 && !String(r.activity_type || '').startsWith('withdrawal_refund_'));
+  const isReferralCredit = (r) => ['referral_direct','referral_indirect_1','referral_indirect_2'].includes(r.activity_type) || r.metadata?.wallet_source === 'referral';
+  const isWelcomeCredit = (r) => r.activity_type === 'welcome_bonus' || r.metadata?.wallet_source === 'welcome_pack';
+  const referralCountByUser = new Map();
+  profiles.forEach((p) => {
+    if (p.referred_by) referralCountByUser.set(p.referred_by, (referralCountByUser.get(p.referred_by) || 0) + 1);
+  });
+  const membersWithReferralCounts = members.map((m) => ({ ...m, referral_count: referralCountByUser.get(m.id) || 0 }));
+  const withdrawalsWithReferralCounts = withdrawals.map((w) => ({ ...w, member_referral_count: referralCountByUser.get(w.user_id) || 0 }));
+  const referralEarnings = positiveCredits.filter(isReferralCredit).reduce((n, r) => n + Number(r.amount_kobo || 0), 0);
+  const welcomeBonusEarnings = positiveCredits.filter(isWelcomeCredit).reduce((n, r) => n + Number(r.amount_kobo || 0), 0);
+  const taskEarnings = positiveCredits.filter((r) => !isReferralCredit(r) && !isWelcomeCredit(r)).reduce((n, r) => n + Number(r.amount_kobo || 0), 0);
   return {
-    members,
+    members: membersWithReferralCounts,
     premiumPayments: paymentsWithProof,
-    withdrawals,
+    withdrawals: withdrawalsWithReferralCounts,
     referrals,
     referralRelationships: profiles.filter((p) => p.referred_by).map((p) => ({ referred_user_id: p.id, referrer_user_id: p.referred_by, referred_email: emailById.get(p.id) || '', referrer_email: emailById.get(p.referred_by) || '', created_at: p.created_at })),
     loans,
@@ -118,7 +130,11 @@ async function getAdminData() {
       pendingWithdrawalLiability: naira(pending.reduce((n, w) => n + Number(w.amount_kobo || 0), 0)),
       pendingPremiumPayments: payments.filter((p) => p.status === 'pending').length,
       pendingWithdrawals: pending.length,
-      approvedLedgerCredits: naira(approvedLedger.filter((r) => Number(r.amount_kobo) > 0).reduce((n, r) => n + Number(r.amount_kobo), 0)),
+      approvedLedgerCredits: naira(positiveCredits.reduce((n, r) => n + Number(r.amount_kobo), 0)),
+      totalSalesEarnings: naira(referralEarnings),
+      totalWelcomeBonuses: naira(welcomeBonusEarnings),
+      totalTaskEarnings: naira(taskEarnings),
+      totalReferralRegistrations: profiles.filter((p) => p.referred_by).length,
     },
   };
 }
@@ -207,6 +223,16 @@ export default async function handler(req, res) {
         },
       });
       return json(res, 201, { withdrawal: result, message: 'Withdrawal request submitted and marked Processing.' });
+    }
+
+    if (action === 'member-referrals') {
+      const member = await identify(req);
+      if (member.error) return json(res, member.status, { error: member.error });
+      const [members, commissions] = await Promise.all([
+        supabase(`/rest/v1/profiles?referred_by=eq.${encodeURIComponent(member.profile.id)}&select=id,full_name,username,membership_status,created_at&order=created_at.desc`),
+        supabase(`/rest/v1/referral_commissions?referrer_user_id=eq.${encodeURIComponent(member.profile.id)}&select=id,referred_user_id,tier,amount_kobo,status,created_at&order=created_at.desc`),
+      ]);
+      return json(res, 200, { members: members || [], commissions: commissions || [] });
     }
 
     if (action === 'admin-downgrade-member') {

@@ -1,213 +1,95 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { Users, Copy, Check, TrendingUp, Sparkles, Award, ArrowRight, UserCheck } from 'lucide-react';
-import confetti from 'canvas-confetti';
+import { Users, Copy, Check, TrendingUp, Award } from 'lucide-react';
+import { getSavedSession } from '../lib/supabaseAuth';
+
+type ReferralMember = { id: string; full_name: string; username: string; membership_status: string; created_at: string };
+type ReferralCommission = { id: string; referred_user_id: string; tier: number; amount_kobo: number; status: string; created_at: string };
 
 export const ReferralPage: React.FC = () => {
-  const { user, wallet, referrals, simulateReferralSale, settings, addToast } = useApp();
+  const { user, wallet, settings, addToast } = useApp();
   const [copied, setCopied] = useState(false);
+  const [members, setMembers] = useState<ReferralMember[]>([]);
+  const [commissions, setCommissions] = useState<ReferralCommission[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const referralLink = `https://mova.app/register?ref=${user?.referralCode || 'MOVA-OAKAKA'}`;
+  const username = user?.username || '';
+  const referralCode = username || user?.referralCode || '';
+  const referralLink = `${window.location.origin}/create?ref=${encodeURIComponent(referralCode)}`;
 
-  const totalReferrals = referrals.length;
-  const activeReferrals = referrals.filter((r) => r.status === 'active').length;
-  const directReferrals = referrals.filter((r) => r.tier === 1).length;
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const session = getSavedSession();
+      if (!session?.access_token) { setLoading(false); return; }
+      try {
+        const response = await fetch('/api/mova-operations', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+          body: JSON.stringify({ action: 'member-referrals' }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Could not load referral activity.');
+        if (active) { setMembers(result.members || []); setCommissions(result.commissions || []); }
+      } catch (error) {
+        if (active) addToast({ type: 'error', title: 'Referral data unavailable', message: error instanceof Error ? error.message : 'Please refresh and try again.' });
+      } finally { if (active) setLoading(false); }
+    })();
+    return () => { active = false; };
+  }, [addToast]);
 
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(referralLink);
-    setCopied(true);
-    addToast({
-      type: 'info',
-      title: 'Link Copied',
-      message: 'Your personal referral link is copied to your clipboard.',
-    });
-    setTimeout(() => setCopied(false), 2500);
-  };
-
-  const handleSimulate = (tier: 1 | 2 | 3) => {
-    const demoNames = ['Babatunde Olatunji', 'Chidera Nwosu', 'Zainab Mohammed', 'Olumide Bakare', 'Folashade Adeleke'];
-    const chosenName = demoNames[Math.floor(Math.random() * demoNames.length)];
-    simulateReferralSale(chosenName, tier);
+  const copyLink = async () => {
     try {
-      confetti({
-        particleCount: 75,
-        spread: 60,
-        origin: { y: 0.6 },
-      });
+      await navigator.clipboard.writeText(referralLink);
+      setCopied(true);
+      addToast({ type: 'success', title: 'Referral link copied', message: 'Share your username-based referral link.' });
+      window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      // ignore
+      addToast({ type: 'error', title: 'Could not copy link', message: 'Please copy the link manually.' });
     }
   };
 
   return (
     <div className="pb-24 pt-4 px-4 sm:px-6 max-w-4xl mx-auto space-y-5">
-      {/* 1. Header Banner */}
       <div className="bg-[#0B192C] text-white rounded-3xl p-6 sm:p-7 shadow-xl border border-slate-800">
         <div className="flex items-center gap-2 mb-2">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full">
-            AFFILIATE & PARTNERSHIP
-          </span>
-          <span className="text-[10px] bg-blue-500/20 text-blue-300 px-2 py-0.5 rounded-full font-semibold">
-            ₦9,000 Direct Commission
-          </span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full">Affiliate & Partnership</span>
+          <span className="text-[10px] bg-blue-500/20 text-blue-300 px-2 py-0.5 rounded-full font-semibold">₦{settings.directReferralCommission.toLocaleString()} Direct Commission</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-white">MOVA Referral Program</h1>
-        <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl leading-relaxed">
-          Invite friends and partners to join MOVA. Earn guaranteed commissions across 3 tiers when your referrals
-          activate their MOVA Premium membership.
-        </p>
+        <h1 className="text-2xl sm:text-3xl font-extrabold">MOVA Referral Program</h1>
+        <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl leading-relaxed">Invite people with your personal username link. Referral registrations and verified commissions are shown separately.</p>
       </div>
 
-      {/* 2. Referral Link Card */}
-      <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="font-bold text-sm text-slate-900">Your Personal Referral Link</h3>
-          <span className="text-xs font-mono font-bold text-[#0056FD] bg-blue-50 px-2.5 py-0.5 rounded-full">
-            Code: {user?.referralCode || 'MOVA-OAKAKA'}
-          </span>
+      <section className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="font-bold text-sm text-slate-900">Your referral username</h3>
+          <span className="text-xs font-mono font-bold text-[#0056FD] bg-blue-50 px-2.5 py-1 rounded-full">@{referralCode || 'username unavailable'}</span>
         </div>
-
+        <p className="text-xs text-slate-500">Your referral code is your MOVA username, not a separately generated code.</p>
         <div className="flex items-center gap-2">
-          <div className="flex-1 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-xs text-slate-700 truncate font-mono">
-            {referralLink}
-          </div>
-          <button
-            onClick={handleCopyLink}
-            className="shrink-0 bg-[#0056FD] hover:bg-[#0047D4] text-white px-5 py-3 rounded-2xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition-transform active:scale-95"
-          >
-            {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-            <span>{copied ? 'Copied!' : 'Copy Link'}</span>
+          <div className="flex-1 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-xs text-slate-700 truncate font-mono">{referralLink}</div>
+          <button onClick={copyLink} className="shrink-0 bg-[#0056FD] hover:bg-[#0047D4] text-white px-5 py-3 rounded-2xl text-xs font-bold flex items-center gap-1.5">
+            {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}<span>{copied ? 'Copied!' : 'Copy Link'}</span>
           </button>
         </div>
+      </section>
+
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div className="bg-white p-4 rounded-3xl border border-slate-100"><span className="text-[10px] uppercase font-bold text-slate-400">Total referrals</span><p className="text-2xl font-black text-slate-900 mt-1">{members.length}</p><p className="text-[10px] text-slate-400">registered with your username</p></div>
+        <div className="bg-white p-4 rounded-3xl border border-slate-100"><span className="text-[10px] uppercase font-bold text-slate-400">Premium referrals</span><p className="text-2xl font-black text-emerald-600 mt-1">{members.filter((m) => m.membership_status === 'premium').length}</p><p className="text-[10px] text-slate-400">currently Premium</p></div>
+        <div className="bg-white p-4 rounded-3xl border border-slate-100 col-span-2 sm:col-span-1"><span className="text-[10px] uppercase font-bold text-slate-400">Approved sales earnings</span><p className="text-2xl font-black text-[#FF6B00] mt-1">₦{wallet.referralBalance.toLocaleString()}</p><p className="text-[10px] text-slate-400">current referral wallet balance</p></div>
       </div>
 
-      {/* 3. Statistics Cards (Total, Active, Qualified, Sales Earnings) */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white p-4 rounded-3xl border border-slate-100 shadow-xs">
-          <span className="text-[10px] uppercase font-bold text-slate-400">Total Referrals</span>
-          <p className="text-2xl font-black text-slate-900 mt-1">{totalReferrals}</p>
-          <p className="text-[10px] text-slate-400">all registered</p>
-        </div>
+      <section className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs">
+        <div className="flex items-center gap-2 mb-3"><Users className="w-4 h-4 text-blue-600"/><h3 className="font-bold text-slate-900 text-sm">People who joined through you</h3></div>
+        {loading ? <p className="text-xs text-slate-400 py-5 text-center">Loading referral records...</p> : members.length === 0 ? <p className="text-xs text-slate-400 py-5 text-center">No one has registered with your referral username yet.</p> : <div className="divide-y divide-slate-100">{members.map((member) => <div key={member.id} className="py-3 flex items-center justify-between gap-3 text-xs"><div><p className="font-bold text-slate-800">{member.full_name}</p><p className="text-[10px] text-slate-400">@{member.username} · {new Date(member.created_at).toLocaleDateString()}</p></div><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${member.membership_status === 'premium' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>{member.membership_status}</span></div>)}</div>}
+      </section>
 
-        <div className="bg-white p-4 rounded-3xl border border-slate-100 shadow-xs">
-          <span className="text-[10px] uppercase font-bold text-slate-400">Active Referrals</span>
-          <p className="text-2xl font-black text-emerald-600 mt-1">{activeReferrals}</p>
-          <p className="text-[10px] text-slate-400">verified</p>
-        </div>
-
-        <div className="bg-white p-4 rounded-3xl border border-slate-100 shadow-xs">
-          <span className="text-[10px] uppercase font-bold text-slate-400">Direct Sales</span>
-          <p className="text-2xl font-black text-[#0056FD] mt-1">{directReferrals}</p>
-          <p className="text-[10px] text-slate-400">Tier 1 members</p>
-        </div>
-
-        <div className="bg-white p-4 rounded-3xl border border-slate-100 shadow-xs">
-          <span className="text-[10px] uppercase font-bold text-slate-400">Sales Earnings</span>
-          <p className="text-2xl font-black text-[#FF6B00] mt-1">
-            ₦{wallet.referralBalance.toLocaleString()}
-          </p>
-          <p className="text-[10px] text-slate-400">withdrawable</p>
-        </div>
-      </div>
-
-      {/* 4. Commission Structure Display */}
-      <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs space-y-4">
-        <h3 className="font-bold text-sm text-slate-900">Approved Commission Breakdown:</h3>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="p-4 rounded-2xl bg-blue-50/60 border border-blue-100">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#0056FD]">Tier 1 (Direct)</span>
-            <div className="text-2xl font-black text-slate-900 mt-1">
-              ₦{settings.directReferralCommission.toLocaleString()}
-            </div>
-            <p className="text-[11px] text-slate-600 mt-1">Direct sales commission for each friend you invite</p>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Tier 2 (Indirect)</span>
-            <div className="text-2xl font-black text-slate-900 mt-1">
-              ₦{settings.firstIndirectCommission.toLocaleString()}
-            </div>
-            <p className="text-[11px] text-slate-600 mt-1">First indirect sale when your referral invites someone</p>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Tier 3 (Indirect)</span>
-            <div className="text-2xl font-black text-slate-900 mt-1">
-              ₦{settings.secondIndirectCommission.toLocaleString()}
-            </div>
-            <p className="text-[11px] text-slate-600 mt-1">Second indirect sale bonus credited to your wallet</p>
-          </div>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-3">
-          <Award className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-          <div>
-            <span className="font-bold">Welcome Pack: ₦10,000</span>
-            <p className="mt-0.5 text-amber-800">
-              Subject to approved activity eligibility and verification conditions. All commissions are funded from
-              genuine partner transactions.
-            </p>
-          </div>
-        </div>
-
-        {/* Live Simulator for Review & Testing */}
-        <div className="pt-2">
-          <p className="text-xs font-bold text-slate-700 mb-2">Simulate Referral Sale (Testing Sandbox):</p>
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={() => handleSimulate(1)}
-              className="py-2 px-3 bg-blue-50 hover:bg-blue-100 text-[#0056FD] border border-blue-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Simulate Tier 1 (+₦9,000)</span>
-            </button>
-            <button
-              onClick={() => handleSimulate(2)}
-              className="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors"
-            >
-              <span>Simulate Tier 2 (+₦300)</span>
-            </button>
-            <button
-              onClick={() => handleSimulate(3)}
-              className="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors"
-            >
-              <span>Simulate Tier 3 (+₦100)</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* 5. Referral History */}
-      <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs">
-        <h3 className="font-bold text-slate-900 text-sm mb-3">Referral Commission History</h3>
-        {referrals.length === 0 ? (
-          <p className="text-xs text-slate-400 py-4 text-center">
-            No referral activations recorded yet. Share your personal link to begin earning.
-          </p>
-        ) : (
-          <div className="divide-y divide-slate-100">
-            {referrals.map((ref) => (
-              <div key={ref.id} className="py-3 flex items-center justify-between text-xs">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 font-bold flex items-center justify-center text-xs">
-                    T{ref.tier}
-                  </div>
-                  <div>
-                    <p className="font-bold text-slate-800">{ref.fullName}</p>
-                    <p className="text-[10px] text-slate-400">@{ref.username} • {ref.date}</p>
-                  </div>
-                </div>
-
-                <div className="text-right">
-                  <span className="font-black text-emerald-600">+₦{ref.commission.toLocaleString()}</span>
-                  <p className="text-[10px] text-slate-400 font-bold uppercase">{ref.status}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      <section className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs">
+        <div className="flex items-center gap-2 mb-3"><TrendingUp className="w-4 h-4 text-emerald-600"/><h3 className="font-bold text-slate-900 text-sm">Commission history</h3></div>
+        {commissions.length === 0 ? <p className="text-xs text-slate-400 py-5 text-center">No referral commissions have been recorded yet. Commissions are created after qualifying Premium payments are confirmed.</p> : <div className="divide-y divide-slate-100">{commissions.map((item) => { const member = members.find((m) => m.id === item.referred_user_id); return <div key={item.id} className="py-3 flex items-center justify-between gap-3 text-xs"><div><p className="font-bold text-slate-800">{member?.full_name || 'Referred member'}</p><p className="text-[10px] text-slate-400">Tier {item.tier} · {new Date(item.created_at).toLocaleDateString()}</p></div><div className="text-right"><p className="font-black text-emerald-600">₦{(Number(item.amount_kobo || 0) / 100).toLocaleString()}</p><p className="text-[10px] uppercase text-slate-400">{item.status}</p></div></div>; })}</div>}
+      </section>
+      <div className="rounded-2xl bg-blue-50 border border-blue-100 p-4 text-xs text-blue-900 flex items-start gap-3"><Award className="w-5 h-5 shrink-0"/><p>Referral registrations are tracked separately from commissions. Only commissions recorded and approved by the platform appear as approved earnings.</p></div>
     </div>
   );
 };
