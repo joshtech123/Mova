@@ -21,3 +21,14 @@ Important:
 - Existing member referral codes are rebased to the username currently stored in each profile. Historical original signup text cannot be reconstructed if an older profile username was automatically suffixed by the previous signup trigger.
 - Usernames must be unique. A duplicate username will not be accepted by the database.
 - The admin earnings figures are gross approved credits by earning category, not net profit or available wallet balances.
+
+
+Premium referral commission rule:
+- Referral registration records the relationship and increases referral counts only. It does not create a commission or wallet credit.
+- A commission is issued only inside the database transaction that confirms a referred member's Premium payment.
+- Confirmed Premium activation credits Tier 1 ₦9,000, Tier 2 ₦300 and Tier 3 ₦100 to the corresponding referrers in the chain, where those referrers exist.
+- Each referred member can generate each tier commission only once. The commission row and wallet-ledger credit use uniqueness/idempotency protections.
+- The referral commission migration is `supabase/migrations/20261129_premium_activation_referral_commissions.sql`.
+- Existing Premium activations confirmed before this migration are not back-paid automatically. Do not manually back-pay without reviewing the original payment and referral chain.
+
+Deploy this migration after the username referral migration and before deploying the application update.

@@ -57,7 +57,7 @@ export const ReferralPage: React.FC = () => {
           <span className="text-[10px] bg-blue-500/20 text-blue-300 px-2 py-0.5 rounded-full font-semibold">₦{settings.directReferralCommission.toLocaleString()} Direct Commission</span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold">MOVA Referral Program</h1>
-        <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl leading-relaxed">Invite people with your personal username link. Referral registrations and verified commissions are shown separately.</p>
+        <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl leading-relaxed">Invite people with your personal username link. You earn commission only when a referred member's Premium payment is confirmed. Registration alone does not pay commission.</p>
       </div>
 
       <section className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs space-y-3">
@@ -74,10 +74,11 @@ export const ReferralPage: React.FC = () => {
         </div>
       </section>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white p-4 rounded-3xl border border-slate-100"><span className="text-[10px] uppercase font-bold text-slate-400">Total referrals</span><p className="text-2xl font-black text-slate-900 mt-1">{members.length}</p><p className="text-[10px] text-slate-400">registered with your username</p></div>
+        <div className="bg-white p-4 rounded-3xl border border-slate-100"><span className="text-[10px] uppercase font-bold text-slate-400">Awaiting upgrade</span><p className="text-2xl font-black text-amber-600 mt-1">{members.filter((m) => m.membership_status !== 'premium').length}</p><p className="text-[10px] text-slate-400">no commission until Premium</p></div>
         <div className="bg-white p-4 rounded-3xl border border-slate-100"><span className="text-[10px] uppercase font-bold text-slate-400">Premium referrals</span><p className="text-2xl font-black text-emerald-600 mt-1">{members.filter((m) => m.membership_status === 'premium').length}</p><p className="text-[10px] text-slate-400">currently Premium</p></div>
-        <div className="bg-white p-4 rounded-3xl border border-slate-100 col-span-2 sm:col-span-1"><span className="text-[10px] uppercase font-bold text-slate-400">Approved sales earnings</span><p className="text-2xl font-black text-[#FF6B00] mt-1">₦{wallet.referralBalance.toLocaleString()}</p><p className="text-[10px] text-slate-400">current referral wallet balance</p></div>
+        <div className="bg-white p-4 rounded-3xl border border-slate-100 col-span-2 sm:col-span-2 lg:col-span-1"><span className="text-[10px] uppercase font-bold text-slate-400">Approved sales earnings</span><p className="text-2xl font-black text-[#FF6B00] mt-1">₦{wallet.referralBalance.toLocaleString()}</p><p className="text-[10px] text-slate-400">current referral wallet balance</p></div>
       </div>
 
       <section className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs">
@@ -89,7 +90,7 @@ export const ReferralPage: React.FC = () => {
         <div className="flex items-center gap-2 mb-3"><TrendingUp className="w-4 h-4 text-emerald-600"/><h3 className="font-bold text-slate-900 text-sm">Commission history</h3></div>
         {commissions.length === 0 ? <p className="text-xs text-slate-400 py-5 text-center">No referral commissions have been recorded yet. Commissions are created after qualifying Premium payments are confirmed.</p> : <div className="divide-y divide-slate-100">{commissions.map((item) => { const member = members.find((m) => m.id === item.referred_user_id); return <div key={item.id} className="py-3 flex items-center justify-between gap-3 text-xs"><div><p className="font-bold text-slate-800">{member?.full_name || 'Referred member'}</p><p className="text-[10px] text-slate-400">Tier {item.tier} · {new Date(item.created_at).toLocaleDateString()}</p></div><div className="text-right"><p className="font-black text-emerald-600">₦{(Number(item.amount_kobo || 0) / 100).toLocaleString()}</p><p className="text-[10px] uppercase text-slate-400">{item.status}</p></div></div>; })}</div>}
       </section>
-      <div className="rounded-2xl bg-blue-50 border border-blue-100 p-4 text-xs text-blue-900 flex items-start gap-3"><Award className="w-5 h-5 shrink-0"/><p>Referral registrations are tracked separately from commissions. Only commissions recorded and approved by the platform appear as approved earnings.</p></div>
+      <div className="rounded-2xl bg-blue-50 border border-blue-100 p-4 text-xs text-blue-900 flex items-start gap-3"><Award className="w-5 h-5 shrink-0"/><p>Registration only records the referral and increases your referral count. No commission is paid at signup. Commission is credited only after the referred member's Premium payment is confirmed by MOVA admin.</p></div>
     </div>
   );
 };
