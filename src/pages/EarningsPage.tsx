@@ -90,7 +90,7 @@ export const EarningsPage: React.FC = () => {
         </div>
 
         <div className="bg-white p-4 rounded-3xl border border-slate-100 shadow-xs">
-          <p className="text-[10px] uppercase font-bold text-slate-400">Referral Commissions</p>
+          <p className="text-[10px] uppercase font-bold text-slate-400">Sales Commission</p>
           <p className="text-lg font-black text-emerald-600 mt-0.5">₦{referralTotal.toLocaleString()}</p>
         </div>
 
@@ -130,7 +130,7 @@ export const EarningsPage: React.FC = () => {
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
-              {cat.replace('_', ' ')}
+              {cat === 'referral' ? 'Sales Commission' : cat.replace('_', ' ')}
             </button>
           ))}
         </div>

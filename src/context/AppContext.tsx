@@ -580,7 +580,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const simulateReferralSale = (_name?: string, _tier?: 1 | 2 | 3) => {
-    addToast({ type: 'info', title: 'Referral credits are being connected', message: 'Referral commissions will be credited only after a real Premium payment is confirmed by the server.' });
+    addToast({ type: 'info', title: 'Sales Commission credits are being connected', message: 'Sales Commission is credited only after an invited member’s Premium payment is confirmed by the server.' });
   };
 
   const adminApproveWithdrawal = (id: string) => {

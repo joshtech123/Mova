@@ -359,7 +359,7 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Direct Referral Commission (₦)</label>
+              <label className="font-bold text-slate-700 block mb-1">Direct Sales Commission (₦)</label>
               <input
                 type="number"
                 value={directRefComm}

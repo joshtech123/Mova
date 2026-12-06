@@ -37,9 +37,9 @@ export const TutorialPage: React.FC = () => {
     },
     {
       id: 4,
-      title: '5. Maximizing Referral Commissions (₦9,000)',
+      title: '5. Understanding Sales Commission (₦9,000)',
       duration: '3:20',
-      summary: 'Sharing your unique affiliate link across WhatsApp, Twitter, and Telegram.',
+      summary: 'Share your personal MOVA invitation link with people you know.',
       videoUrl: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200&auto=format&fit=crop&q=80',
     },
   ];

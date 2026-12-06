@@ -36,7 +36,7 @@ export const LandingPage: React.FC = () => {
     },
     {
       q: 'What is MOVA Premium?',
-      a: 'MOVA Premium is an optional membership upgrade that unlocks additional platform features, including eligible earning activities, referrals, Chat with Robot, Talking Stage and access to loan applications. Loan approval is subject to eligibility and assessment.',
+      a: 'MOVA Premium is an optional membership upgrade that unlocks additional platform features, including eligible earning activities, Chat with Robot, Talking Stage and access to loan applications. Loan approval is subject to eligibility and assessment.',
     },
     {
       q: 'How much can I earn per task on MOVA?',
@@ -47,8 +47,8 @@ export const LandingPage: React.FC = () => {
       a: 'Activated members can request cashouts directly to any commercial or microfinance bank in Nigeria (e.g., GTBank, Access Bank, OPay, Moniepoint, Kuda). Payouts are verified and processed on weekdays with zero hidden fees.',
     },
     {
-      q: 'How does the MOVA Referral Program work?',
-      a: 'When you invite friends who activate MOVA Premium, you earn the current direct referral commission, plus ₦300 on first indirect activations and ₦100 on second indirect activations. All commissions are credited immediately upon verified partner registration.',
+      q: 'How does MOVA Sales Commission work?',
+      a: 'MOVA records an invitation when a new member registers with your username. No commission is paid for registration alone. Sales Commission is credited only after the invited member successfully upgrades to MOVA Premium and the payment is verified by the MOVA admin team. Eligible direct and indirect commission amounts are shown in your account.',
     },
     {
       q: 'Are loans guaranteed for everyone?',
@@ -120,7 +120,7 @@ export const LandingPage: React.FC = () => {
             </div>
 
             {/* Quick Stat Badges */}
-            <div className="mova-stat-grid mt-12 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto text-left">
+            <div className="mova-stat-grid mt-12 grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto text-left">
               <div className="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs">
                 <p className="text-xs text-slate-500">Video Reward</p>
                 <p className="text-lg font-extrabold text-[#0056FD]">₦2,000</p>
@@ -135,11 +135,6 @@ export const LandingPage: React.FC = () => {
                 <p className="text-xs text-slate-500">AI Chat Rewards</p>
                 <p className="text-lg font-extrabold text-slate-900">₦100</p>
                 <p className="text-[10px] text-slate-400">per qualifying message</p>
-              </div>
-              <div className="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs">
-                <p className="text-xs text-slate-500">Referrals</p>
-                <p className="text-lg font-extrabold text-emerald-600">Rewards</p>
-                <p className="text-[10px] text-slate-400">on eligible referrals</p>
               </div>
             </div>
           </div>
@@ -228,6 +223,26 @@ export const LandingPage: React.FC = () => {
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CAC Registration Spotlight */}
+      <section className="py-14 bg-white border-b border-slate-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+            <div className="max-w-xl">
+              <span className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-700">Official Business Registration</span>
+              <h2 className="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950">MOVA Digital Hub is CAC registered.</h2>
+              <p className="mt-4 text-sm sm:text-base leading-relaxed text-slate-600">MOVA Digital Hub has been registered as a business name with Nigeria's Corporate Affairs Commission. We believe in building with transparency and accountability.</p>
+              <div className="mt-6 inline-flex items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
+                <ShieldCheck className="h-5 w-5" />
+                Corporate Affairs Commission registration
+              </div>
+            </div>
+            <div className="overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 shadow-xl">
+              <img src="/assets/mova/mova-cac-registration-flyer.webp" alt="MOVA Digital Hub CAC business registration flyer" className="block h-auto w-full" loading="lazy" />
             </div>
           </div>
         </div>
@@ -340,6 +355,35 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
+      {/* MOVA Study Support Spotlight */}
+      <section className="py-14 bg-white border-y border-slate-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+            <div className="order-2 lg:order-1 overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 shadow-xl">
+              <img src="/assets/mova/mova-study-support-flyer.webp" alt="MOVA Study Support flyer showing assignment assistance rewards" className="block h-auto w-full" loading="lazy" />
+            </div>
+            <div className="order-1 lg:order-2 max-w-xl">
+              <span className="inline-flex items-center rounded-full bg-orange-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-orange-700">Learning & Community</span>
+              <h2 className="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950">MOVA Study Support</h2>
+              <p className="mt-4 text-sm sm:text-base leading-relaxed text-slate-600">Support learners with their school assignments through the MOVA Study Support opportunity.</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4">
+                  <p className="text-xs text-slate-500">Per completed task</p>
+                  <p className="mt-1 text-2xl font-black text-[#FF6B00]">₦1,500</p>
+                </div>
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4">
+                  <p className="text-xs text-slate-500">5 completed tasks</p>
+                  <p className="mt-1 text-2xl font-black text-slate-900">₦7,500</p>
+                </div>
+              </div>
+              <button onClick={() => setCurrentPage('register')} className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#0056FD] px-6 py-3 text-sm font-bold text-white shadow-md transition-transform hover:bg-[#0047D4] active:scale-95">
+                Get started <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Premium Membership & Loan Section */}
       <section className="py-16 bg-[#0B192C] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
@@ -373,7 +417,7 @@ export const LandingPage: React.FC = () => {
                   </div>
                   <div className="flex items-center gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>Referral rewards on qualifying verified activations</span>
+                    <span>Sales Commission on qualifying, verified Premium activations</span>
                   </div>
                 </div>
               </div>
@@ -451,7 +495,7 @@ export const LandingPage: React.FC = () => {
               </div>
               <h3 className="font-bold text-slate-900 text-base">Register Free</h3>
               <p className="text-xs text-slate-600 mt-2">
-                Create your MOVA profile with your name, email, phone number, and unique referral code.
+                Create your MOVA profile with your name, email, phone number, and username invitation code.
               </p>
             </div>
 
@@ -471,7 +515,7 @@ export const LandingPage: React.FC = () => {
               </div>
               <h3 className="font-bold text-slate-900 text-base">Complete Tasks</h3>
               <p className="text-xs text-slate-600 mt-2">
-                Watch videos, answer quizzes, complete daily tasks, chat globally, and invite friends.
+                Watch videos, answer quizzes, complete daily tasks, chat globally, and connect with other members.
               </p>
             </div>
 

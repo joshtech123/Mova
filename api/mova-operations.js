@@ -162,6 +162,8 @@ export default async function handler(req, res) {
       if (member.profile.membership_status === 'premium') return json(res, 409, { error: 'Your account is already Premium.' });
       const reference = String(req.body.transferReference || '').trim();
       if (reference.length < 5 || reference.length > 120) return json(res, 400, { error: 'Enter a valid bank transfer reference.' });
+      // MOVA Premium promotional price is fixed at ₦10,000. No expiry timer applies.
+      const premiumAmountKobo = 1000000;
       if (!req.body.proofDataUrl) return json(res, 400, { error: 'Attach your bank transfer receipt before submitting.' });
       let proofPath = null;
       if (req.body.proofDataUrl) {
@@ -181,9 +183,9 @@ export default async function handler(req, res) {
         }
       }
       const inserted = await supabase('/rest/v1/premium_payments', {
-        method: 'POST', body: { user_id: member.profile.id, amount_kobo: 1000000, transfer_reference: reference, proof_path: proofPath, status: 'pending' }, prefer: 'return=representation',
+        method: 'POST', body: { user_id: member.profile.id, amount_kobo: premiumAmountKobo, transfer_reference: reference, proof_path: proofPath, status: 'pending' }, prefer: 'return=representation',
       });
-      return json(res, 201, { payment: inserted?.[0] || null, message: 'Payment submission saved for admin review. Premium remains pending until the bank credit is verified.' });
+      return json(res, 201, { payment: inserted?.[0] || null, message: `Payment submission saved for admin review at ₦${premiumAmountKobo / 100}. Premium remains pending until the bank credit is verified.` });
     }
 
     if (action === 'loan-submit') {

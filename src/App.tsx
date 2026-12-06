@@ -104,7 +104,7 @@ const AppContent: React.FC = () => {
       pageSubtitle = 'Single one-time activation: ₦10,000';
       break;
     case 'referral':
-      pageTitle = 'Referral Program';
+      pageTitle = 'Sales Commission';
       pageSubtitle = '₦9,000 direct commission per active member';
       break;
     case 'earnings':

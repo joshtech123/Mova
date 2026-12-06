@@ -23,7 +23,7 @@ export const ActivationCard: React.FC = () => {
                 </span>
               </div>
               <p className="text-xs text-emerald-200/80 mt-0.5">
-                Full task quotas unlocked • Direct ₦9,000 referral commissions active
+                Full task quotas unlocked • Direct ₦9,000 Sales Commission active
               </p>
             </div>
           </div>
@@ -32,7 +32,7 @@ export const ActivationCard: React.FC = () => {
             onClick={() => setActiveNavTab('referral')}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-all shadow-md active:scale-95"
           >
-            <span>View Referral Hub</span>
+            <span>View Sales Commission</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -74,7 +74,7 @@ export const ActivationCard: React.FC = () => {
             </span>
             <span className="flex items-center gap-1 text-orange-300 font-medium">
               <CheckCircle2 className="w-3.5 h-3.5 text-orange-400" />
-              ₦9,000 Referral Commission
+              ₦9,000 Sales Commission
             </span>
             <span className="flex items-center gap-1 text-emerald-300 font-medium">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />

@@ -323,7 +323,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'login' }) => 
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Referral Code <span className="text-slate-400 font-normal">(Optional)</span>
+                  Invitation Username <span className="text-slate-400 font-normal">(Optional)</span>
                 </label>
                 <input
                   type="text"

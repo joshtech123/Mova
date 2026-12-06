@@ -85,7 +85,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSideNav }) => {
                   <div className="p-2.5 bg-amber-50/70 rounded-xl border border-amber-100">
                     <p className="font-semibold text-amber-950">MOVA Premium Privilege</p>
                     <p className="text-slate-600 mt-0.5">
-                      Direct ₦9,000 referral commissions and full withdrawal access unlocked upon activation.
+                      Direct ₦9,000 Sales Commission and full withdrawal access unlocked upon activation.
                     </p>
                     <span className="text-[10px] text-slate-400 mt-1 block">1 hour ago</span>
                   </div>

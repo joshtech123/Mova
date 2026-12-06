@@ -41,7 +41,7 @@ export const SideNav: React.FC<SideNavProps> = ({ isOpen, onClose }) => {
     { id: 'games', label: 'Games', icon: Gamepad2 },
     { id: 'daily-tasks', label: 'Daily Tasks', icon: CalendarCheck },
     { id: 'earnings', label: 'Earnings History', icon: History },
-    { id: 'referral', label: 'Referral', icon: Users },
+    { id: 'referral', label: 'Sales Commission', icon: Users },
     { id: 'loans', label: 'Loans', icon: TrendingUp },
     { id: 'upgrade', label: 'Upgrade', icon: Sparkles },
     { id: 'withdrawal', label: 'Withdrawal', icon: Wallet },

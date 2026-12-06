@@ -55,7 +55,7 @@ export const ProfilePage: React.FC = () => {
             </div>
             <p className="text-xs text-slate-500 mt-0.5">@{user?.username} • {user?.country}</p>
             <p className="text-[11px] font-mono text-[#0056FD] mt-1 font-bold">
-              Referral Code: {user?.referralCode}
+              Invitation Username: {user?.referralCode}
             </p>
           </div>
         </div>

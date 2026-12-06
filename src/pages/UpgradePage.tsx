@@ -17,7 +17,6 @@ export const UpgradePage: React.FC = () => {
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [isSubmittingPayment, setIsSubmittingPayment] = useState(false);
   const [paymentSubmissions, setPaymentSubmissions] = useState<any[]>([]);
-
   const upgradeTransactions = transactions.filter((t) => t.category === 'upgrade');
 
   useEffect(() => {
@@ -99,9 +98,19 @@ export const UpgradePage: React.FC = () => {
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-white">Activate MOVA Premium</h1>
         <p className="text-xs sm:text-sm text-slate-300 mt-1.5 max-w-xl leading-relaxed">
-          Upgrade your account with a single, one-time payment of ₦10,000 to unlock high-yield tasks, verified Nigerian
-          bank cashouts, and member credit eligibility.
+          Activate MOVA Premium for ₦10,000, discounted from the original ₦20,000 one-time fee. You save 50%.
         </p>
+        <div className="mt-5 rounded-2xl border border-orange-400/30 bg-orange-500/10 p-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-orange-300">50% discount</span>
+            <span className="rounded-full bg-orange-400 px-2.5 py-1 text-[10px] font-black text-slate-950">SAVE ₦10,000</span>
+          </div>
+          <div className="mt-2 flex items-end gap-3">
+            <span className="text-sm text-slate-400 line-through">₦20,000</span>
+            <span className="text-3xl font-black text-white">₦10,000</span>
+          </div>
+          <p className="mt-2 text-xs text-orange-100/80">Pay ₦10,000 for MOVA Premium membership.</p>
+        </div>
 
         {/* Current status pill */}
         <div className="mt-4 inline-flex items-center gap-2 bg-slate-900/90 border border-slate-800 px-3.5 py-1.5 rounded-full text-xs">
@@ -130,10 +139,11 @@ export const UpgradePage: React.FC = () => {
           </div>
 
           <div className="text-left md:text-right">
-            <span className="text-3xl sm:text-4xl font-black text-[#0056FD]">
-              ₦{settings.premiumFee.toLocaleString()}
-            </span>
-            <p className="text-xs text-slate-400 font-semibold">Single One-Time Fee</p>
+            <div className="flex items-baseline gap-2 md:justify-end">
+              <span className="text-sm font-bold text-slate-400 line-through">₦20,000</span>
+              <span className="text-3xl sm:text-4xl font-black text-[#0056FD]">₦10,000</span>
+            </div>
+            <p className="text-xs text-slate-400 font-semibold">50% discount · One-time payment</p>
           </div>
         </div>
 
@@ -168,8 +178,8 @@ export const UpgradePage: React.FC = () => {
             <div className="flex items-start gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-100">
               <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
               <div className="text-xs">
-                <strong className="text-slate-900 block">Direct Referral Commission (₦9,000)</strong>
-                <span className="text-slate-500">Earn ₦9,000 directly whenever an invited friend upgrades</span>
+                <strong className="text-slate-900 block">Sales Commission (₦9,000)</strong>
+                <span className="text-slate-500">Eligible Sales Commission is credited after an invited member's Premium payment is verified</span>
               </div>
             </div>
           </div>
@@ -180,7 +190,7 @@ export const UpgradePage: React.FC = () => {
           <div className="pt-6 border-t border-slate-100 space-y-4">
             <h3 className="font-bold text-sm text-slate-900">Official bank transfer</h3>
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-3">
-              <p className="text-slate-600 font-medium">Transfer <strong>₦{settings.premiumFee.toLocaleString()}</strong> to the official MOVA account:</p>
+              <p className="text-slate-600 font-medium">Transfer <strong>₦10,000</strong> to the official MOVA account:</p>
               <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-3">
                 <div><span className="text-[10px] uppercase font-bold text-slate-400">Account name</span><p className="text-sm font-black text-slate-900">MOVA DIGITAL HUB</p></div>
                 <div><span className="text-[10px] uppercase font-bold text-slate-400">Account number</span><p className="text-base font-black text-slate-900 tracking-wider">3004611364</p></div>

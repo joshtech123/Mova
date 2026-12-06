@@ -336,7 +336,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
               <div>
                 <label className="font-bold text-slate-700 block mb-1">
-                  Referral Code (Optional)
+                  Invitation Username (Optional)
                 </label>
                 <input
                   type="text"

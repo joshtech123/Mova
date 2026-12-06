@@ -42,7 +42,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     { id: 'games', label: 'Games', icon: Gamepad2 },
     { id: 'daily-tasks', label: 'Daily Tasks', icon: CheckSquare, badge: '₦1k' },
     { id: 'earnings', label: 'Earnings History', icon: History },
-    { id: 'referral', label: 'Referral', icon: Users, badge: '₦9,000' },
+    { id: 'referral', label: 'Sales Commission', icon: Users, badge: '₦9,000' },
     { id: 'loans', label: 'Loans', icon: TrendingUp },
     { id: 'upgrade', label: 'Upgrade', icon: Sparkles, highlight: true },
     { id: 'withdrawal', label: 'Withdrawal', icon: Wallet },

@@ -53,7 +53,7 @@ export const CallForActivationModal: React.FC = () => {
               <strong className="text-blue-700 font-extrabold">
                 ₦{platformSettings.premiumActivationFee.toLocaleString()}
               </strong>{' '}
-              to unlock eligible video rewards (₦2,000/video), daily quizzes (₦1,000), AI chat messages (₦100 per qualifying message, up to 100 daily across both chats), and direct ₦9,000 referral commissions.
+              to unlock eligible video rewards (₦2,000/video), daily quizzes (₦1,000), AI chat messages (₦100 per qualifying message, up to 100 daily across both chats), and direct ₦9,000 Sales Commission.
             </span>
           </p>
 

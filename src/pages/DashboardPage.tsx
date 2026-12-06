@@ -538,7 +538,7 @@ export const DashboardPage: React.FC = () => {
               <p>
                 ⚡ Activate MOVA Premium (₦10,000) to access unrestricted withdrawals straight to your Nigerian bank.
               </p>
-              <p>👉 One-time activation unlocks video rewards, quiz rewards, and referral bonuses.</p>
+              <p>👉 One-time activation unlocks video rewards, quiz rewards, and Sales Commission.</p>
             </div>
 
             <div className="flex gap-2">
