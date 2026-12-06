@@ -237,6 +237,36 @@ export default async function handler(req, res) {
       return json(res, 200, { members: members || [], commissions: commissions || [] });
     }
 
+    if (action === 'admin-send-password-reset') {
+      const admin = await requireAdmin(req);
+      if (admin.error) return json(res, admin.status, { error: admin.error });
+      const memberId = String(req.body.memberId || '').trim();
+      if (!memberId) return json(res, 400, { error: 'Select a member first.' });
+      const users = await supabaseApi('/auth/v1/admin/users?page=1&per_page=1000');
+      const target = (users?.users || []).find((u) => u.id === memberId);
+      if (!target?.email) return json(res, 404, { error: 'Member email could not be found.' });
+      const c = config();
+      const requestOrigin = String(req.headers.origin || '').replace(/\/$/, '');
+      const requestedOrigin = String(req.body.redirectOrigin || '').replace(/\/$/, '');
+      const safeOrigin = requestOrigin && requestedOrigin === requestOrigin ? requestOrigin : (process.env.APP_BASE_URL || process.env.VITE_APP_URL || requestOrigin);
+      if (!safeOrigin) return json(res, 400, { error: 'Set APP_BASE_URL in the server environment or call from the MOVA website.' });
+      const redirectTo = `${safeOrigin}/reset-password`;
+      const response = await fetch(`${c.url}/auth/v1/recover?redirect_to=${encodeURIComponent(redirectTo)}`, {
+        method: 'POST',
+        headers: { apikey: c.anon, Authorization: `Bearer ${c.anon}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: target.email }),
+      });
+      if (!response.ok) {
+        const detail = await response.json().catch(() => ({}));
+        throw new Error(detail.msg || detail.message || 'Supabase could not send the password reset email.');
+      }
+      await supabase('/rest/v1/mova_admin_audit_log', { method: 'POST', body: {
+        admin_user_id: admin.profile.id, action: 'admin_password_reset_requested', entity_type: 'auth_user', entity_id: memberId,
+        details: { target_email: target.email },
+      }, prefer: 'return=minimal' });
+      return json(res, 200, { message: `Password reset email requested for ${target.email}.` });
+    }
+
     if (action === 'admin-downgrade-member') {
       const admin = await requireAdmin(req);
       if (admin.error) return json(res, admin.status, { error: admin.error });

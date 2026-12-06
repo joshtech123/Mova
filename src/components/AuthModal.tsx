@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { MovaLogo } from './MovaLogo';
 import { useApp } from '../context/AppContext';
+import { requestPasswordReset } from '../lib/supabaseAuth';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -412,25 +413,34 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <div className="text-center">
               <h3 className="text-lg font-black text-slate-900">Reset Your Password</h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Enter your registered email or phone to receive a reset code.
+                Enter your registered email to receive a secure reset link.
               </p>
             </div>
 
             <input
-              type="text"
-              placeholder="Registered email or phone"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Registered email address"
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs"
             />
 
             <button
               type="button"
-              onClick={() => {
-                addToast('success', 'Reset Code Sent', 'Check your messages for password instructions.');
-                setMode('login');
+              onClick={async () => {
+                if (!email.trim()) { setErrorMsg('Enter your registered email address.'); return; }
+                try {
+                  await requestPasswordReset(email.trim());
+                  addToast('success', 'Reset email requested', 'If an account exists for that email, a secure password reset link will arrive shortly.');
+                  setMode('login');
+                } catch (error) {
+                  setErrorMsg(error instanceof Error ? error.message : 'Could not request a password reset.');
+                }
               }}
               className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs"
             >
-              Send Reset Code
+              Send Reset Link
             </button>
 
             <button

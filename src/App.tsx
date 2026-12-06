@@ -47,6 +47,7 @@ const AppContent: React.FC = () => {
   }, [isPremiumLocked, setCurrentPage]);
 
   // If on landing or auth pages without user login
+  if (currentPage === 'reset-password') return <AuthPage initialMode="reset-password" />;
   if (currentPage === 'landing' || (!user && (currentPage === 'login' || currentPage === 'register' || currentPage === 'forgot'))) {
     if (currentPage === 'login') return <AuthPage initialMode="login" />;
     if (currentPage === 'register') return <AuthPage initialMode="register" />;

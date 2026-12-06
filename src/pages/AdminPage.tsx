@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AlertCircle, CheckCircle2, Clock3, RefreshCw, ShieldCheck, Users, Wallet, CreditCard, ArrowDownToLine, FileText, UserRoundMinus } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Clock3, RefreshCw, ShieldCheck, Users, Wallet, CreditCard, ArrowDownToLine, FileText, UserRoundMinus, KeyRound } from 'lucide-react';
 import { getSavedSession } from '../lib/supabaseAuth';
 import { useApp } from '../context/AppContext';
 
@@ -56,6 +56,26 @@ export const AdminPage: React.FC = () => {
     } finally { setBusyId(''); }
   };
 
+  const sendPasswordReset = async (member: any) => {
+    const email = String(member.email || '').trim();
+    if (!email) { addToast({ type: 'error', title: 'Email unavailable', message: 'This member has no email address on the admin record.' }); return; }
+    if (!window.confirm(`Send a secure password reset link to ${email}?`)) return;
+    const session = getSavedSession();
+    if (!session?.access_token) return;
+    setBusyId(member.id);
+    try {
+      const response = await fetch('/api/mova-operations', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ action: 'admin-send-password-reset', memberId: member.id, redirectOrigin: window.location.origin }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Could not send password reset email.');
+      addToast({ type: 'success', title: 'Reset email requested', message: result.message || `Password reset email requested for ${email}.` });
+    } catch (error) {
+      addToast({ type: 'error', title: 'Password reset failed', message: error instanceof Error ? error.message : 'Please try again.' });
+    } finally { setBusyId(''); }
+  };
+
   const downgradeMember = async (member: any) => {
     if (member.membership_status !== 'premium') return;
     const confirmed = window.confirm(`Downgrade ${member.full_name || member.email || 'this member'} to Standard? Premium-only features will be locked. Existing payment and wallet records will NOT be deleted or refunded.`);
@@ -105,7 +125,7 @@ export const AdminPage: React.FC = () => {
       <div className="rounded-2xl bg-white border p-5 space-y-4"><div><h2 className="font-bold">Earnings overview</h2><p className="text-xs text-slate-500 mt-1">Totals come from approved positive wallet-ledger credits. Withdrawals and pending credits are excluded.</p></div><div className="grid grid-cols-2 lg:grid-cols-3 gap-3">{[['Sales earnings',o.totalSalesEarnings],['Welcome bonuses',o.totalWelcomeBonuses],['Task earnings',o.totalTaskEarnings]].map(([label,value]:any)=><div key={label} className="rounded-xl bg-slate-50 p-4"><div className="text-xs text-slate-500">{label}</div><div className="text-xl font-black mt-1">{money(value)}</div></div>)}</div><div className="grid sm:grid-cols-3 gap-4 border-t pt-4"><div><div className="text-xs text-slate-500">Completed withdrawals</div><div className="text-xl font-black">{money(o.completedWithdrawals)}</div></div><div><div className="text-xs text-slate-500">Pending withdrawal liability</div><div className="text-xl font-black">{money(o.pendingWithdrawalLiability)}</div></div><div><div className="text-xs text-slate-500">Total referral registrations</div><div className="text-xl font-black">{o.totalReferralRegistrations || 0}</div></div></div></div>
     </>}
 
-    {tab==='members' && <div className="rounded-2xl bg-white border overflow-x-auto"><table className="w-full text-left text-xs"><thead className="bg-slate-50 text-slate-500"><tr>{['Member','Email','Username','Sales Commission Count','Membership','Joined','Action'].map(x=><th className="p-3" key={x}>{x}</th>)}</tr></thead><tbody>{data.members.map(m=><tr className="border-t" key={m.id}><td className="p-3 font-bold">{m.full_name}</td><td className="p-3">{m.email||'Email unavailable'}</td><td className="p-3">@{m.username}</td><td className="p-3 font-bold">{m.referral_count || 0}</td><td className="p-3"><span className={m.membership_status==='premium'?'text-emerald-700 font-bold':'text-slate-500'}>{m.membership_status}</span></td><td className="p-3">{new Date(m.created_at).toLocaleDateString()}</td><td className="p-3">{m.membership_status==='premium' ? <button disabled={busyId===m.id} onClick={()=>downgradeMember(m)} className="inline-flex items-center gap-1 rounded-lg bg-rose-50 text-rose-700 px-3 py-2 font-bold disabled:opacity-50"><UserRoundMinus className="h-3.5 w-3.5"/>Downgrade</button> : <span className="text-slate-400">Standard</span>}</td></tr>)}</tbody></table></div>}
+    {tab==='members' && <div className="rounded-2xl bg-white border overflow-x-auto"><table className="w-full text-left text-xs"><thead className="bg-slate-50 text-slate-500"><tr>{['Member','Email','Username','Sales Commission Count','Membership','Joined','Action'].map(x=><th className="p-3" key={x}>{x}</th>)}</tr></thead><tbody>{data.members.map(m=><tr className="border-t" key={m.id}><td className="p-3 font-bold">{m.full_name}</td><td className="p-3">{m.email||'Email unavailable'}</td><td className="p-3">@{m.username}</td><td className="p-3 font-bold">{m.referral_count || 0}</td><td className="p-3"><span className={m.membership_status==='premium'?'text-emerald-700 font-bold':'text-slate-500'}>{m.membership_status}</span></td><td className="p-3">{new Date(m.created_at).toLocaleDateString()}</td><td className="p-3"><div className="flex flex-wrap gap-2">{m.membership_status==='premium' && <button disabled={busyId===m.id} onClick={()=>downgradeMember(m)} className="inline-flex items-center gap-1 rounded-lg bg-rose-50 text-rose-700 px-3 py-2 font-bold disabled:opacity-50"><UserRoundMinus className="h-3.5 w-3.5"/>Downgrade</button>}<button disabled={busyId===m.id || !m.email} onClick={()=>sendPasswordReset(m)} className="inline-flex items-center gap-1 rounded-lg bg-blue-50 text-blue-700 px-3 py-2 font-bold disabled:opacity-50"><KeyRound className="h-3.5 w-3.5"/>Reset password</button></div></td></tr>)}</tbody></table></div>}
 
     {tab==='payments' && <div className="space-y-3">{data.premiumPayments.length===0?<Empty text="No Premium payment submissions have been recorded."/>:data.premiumPayments.map(p=><div key={p.id} className="rounded-2xl border bg-white p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3"><div><div className="font-bold text-sm">{money(p.amount_kobo,true)} · {p.transfer_reference}</div><div className="text-xs text-slate-500 mt-1">Member: {data.members.find(m=>m.id===p.user_id)?.email||p.user_id} · {new Date(p.created_at).toLocaleString()}</div><div className="text-xs mt-1">Status: <strong>{p.status}</strong></div>{p.proof_url&&<a className="inline-block mt-2 text-blue-600 underline" href={p.proof_url} target="_blank" rel="noreferrer">View submitted receipt</a>}</div>{p.status==='pending'&&<div className="flex gap-2"><button disabled={busyId===p.id} onClick={()=>review('admin-review-premium',p.id,'confirmed')} className="rounded-xl bg-emerald-600 text-white px-3 py-2 text-xs font-bold">Confirm bank credit</button><button disabled={busyId===p.id} onClick={()=>review('admin-review-premium',p.id,'rejected')} className="rounded-xl bg-rose-50 text-rose-700 px-3 py-2 text-xs font-bold">Reject</button></div>}</div>)}</div>}
 

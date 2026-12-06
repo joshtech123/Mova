@@ -50,3 +50,26 @@ export async function loadProfile(userId: string, token: string): Promise<MovaAu
   if (!rows?.[0]) throw new Error('Your account was created, but its MOVA profile is not available yet. Contact support before trying again.');
   return rows[0] as MovaAuthProfile;
 }
+
+
+export async function requestPasswordReset(email: string) {
+  const { url } = config();
+  const redirectTo = `${window.location.origin}/reset-password`;
+  const response = await fetch(`${url}/auth/v1/recover?redirect_to=${encodeURIComponent(redirectTo)}`, {
+    method: 'POST',
+    headers: headers(),
+    body: JSON.stringify({ email }),
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.msg || body.message || body.error_description || 'Could not send the password reset email.');
+  return body;
+}
+
+export async function updateRecoveredPassword(password: string, accessToken: string) {
+  const result = await request('/auth/v1/user', {
+    method: 'PUT',
+    body: JSON.stringify({ password }),
+  }, accessToken);
+  saveSession(null);
+  return result;
+}

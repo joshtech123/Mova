@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Logo } from '../components/common/Logo';
+import { requestPasswordReset, updateRecoveredPassword } from '../lib/supabaseAuth';
 import { Mail, Lock, User, KeyRound, ArrowRight, LoaderCircle, Moon, Sun } from 'lucide-react';
 
 interface AuthPageProps {
-  initialMode?: 'login' | 'register' | 'forgot';
+  initialMode?: 'login' | 'register' | 'forgot' | 'reset-password';
 }
 
 const COUNTRIES = [
@@ -19,7 +20,7 @@ const COUNTRIES = [
 
 export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'login' }) => {
   const { login, register, setCurrentPage, addToast } = useApp();
-  const [mode, setMode] = useState<'login' | 'register' | 'forgot'>(initialMode);
+  const [mode, setMode] = useState<'login' | 'register' | 'forgot' | 'reset-password'>(initialMode);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem('mova-theme') === 'dark');
   React.useEffect(() => { document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light'); }, [darkMode]);
@@ -33,6 +34,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'login' }) => 
   const [country, setCountry] = useState('Nigeria');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [resetAccessToken] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get('access_token') || '');
   const [referralCode, setReferralCode] = useState(() => new URLSearchParams(window.location.search).get('ref') || '');
   const [error, setError] = useState('');
 
@@ -92,7 +94,31 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'login' }) => 
       setError('Please enter your registered email.');
       return;
     }
-    setError('Password reset is not available yet. Please contact MOVA support.');
+    setIsSubmitting(true);
+    try {
+      await requestPasswordReset(email.trim());
+      addToast({ type: 'success', title: 'Reset email sent', message: 'If an account exists for that email, Supabase will send a secure password reset link.' });
+      setError('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not send the reset email.');
+    } finally { setIsSubmitting(false); }
+  };
+
+  const handleSetNewPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    if (!resetAccessToken) { setError('This reset link is invalid or expired. Request a new password reset email.'); return; }
+    if (password.length < 8) { setError('Your new password must be at least 8 characters.'); return; }
+    if (password !== confirmPassword) { setError('Passwords do not match.'); return; }
+    setIsSubmitting(true);
+    try {
+      await updateRecoveredPassword(password, resetAccessToken);
+      window.history.replaceState({}, document.title, '/login');
+      addToast({ type: 'success', title: 'Password updated', message: 'Your password has been changed. Sign in with your new password.' });
+      setCurrentPage('login');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not update your password.');
+    } finally { setIsSubmitting(false); }
   };
 
   return (
@@ -109,6 +135,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'login' }) => 
           {mode === 'login' && 'Sign in to your account'}
           {mode === 'register' && 'Create your MOVA account'}
           {mode === 'forgot' && 'Reset your password'}
+          {mode === 'reset-password' && 'Choose a new password'}
         </h2>
         <p className="mt-2 text-xs sm:text-sm text-slate-600">
           {mode === 'login' && (
@@ -348,6 +375,15 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'login' }) => 
                 By registering, you agree to MOVA terms of service and acknowledge that task rewards require verified
                 completion.
               </p>
+            </form>
+          )}
+
+          {mode === 'reset-password' && (
+            <form onSubmit={handleSetNewPassword} className="space-y-4">
+              <p className="text-xs text-slate-500">Choose a new password for your MOVA account.</p>
+              <div><label className="block text-xs font-bold text-slate-700 mb-1">New password</label><input type="password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} className="block w-full px-3.5 py-3 border border-slate-200 rounded-2xl text-sm" placeholder="At least 8 characters"/></div>
+              <div><label className="block text-xs font-bold text-slate-700 mb-1">Confirm new password</label><input type="password" minLength={8} required value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="block w-full px-3.5 py-3 border border-slate-200 rounded-2xl text-sm" placeholder="Re-enter new password"/></div>
+              <button type="submit" disabled={isSubmitting} className="w-full py-3 rounded-2xl bg-[#0056FD] text-white text-sm font-bold disabled:opacity-50">{isSubmitting ? 'Updating password...' : 'Save new password'}</button>
             </form>
           )}
 

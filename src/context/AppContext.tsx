@@ -90,7 +90,7 @@ const STORAGE_KEY = 'mova_platform_state_v1';
 const PENDING_WELCOME_EMAIL_KEY = 'mova_pending_welcome_email_v1';
 
 const PAGE_PATHS: Record<string, string> = {
-  landing: '/', login: '/login', register: '/create', forgot: '/forgot-password',
+  landing: '/', login: '/login', register: '/create', forgot: '/forgot-password', 'reset-password': '/reset-password',
   dashboard: '/dashboard', 'watch-videos': '/videos', quiz: '/quiz',
   'click-and-earn': '/click-and-earn', chat: '/chat', 'talking-stage': '/talking-stage',
   games: '/games', 'daily-tasks': '/daily-tasks', upgrade: '/upgrade', referral: '/referrals',
