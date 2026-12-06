@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { User, Shield, KeyRound, Bell, CheckCircle2, Building, Sparkles } from 'lucide-react';
+import { changeOwnPassword } from '../lib/supabaseAuth';
 
 export const ProfilePage: React.FC = () => {
   const { user, setCurrentPage, addToast } = useApp();
@@ -10,6 +11,8 @@ export const ProfilePage: React.FC = () => {
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [passwordBusy, setPasswordBusy] = useState(false);
 
   const handleUpdateProfile = (e: React.FormEvent) => {
     e.preventDefault();
@@ -20,16 +23,18 @@ export const ProfilePage: React.FC = () => {
     });
   };
 
-  const handleUpdatePassword = (e: React.FormEvent) => {
+  const handleUpdatePassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!currentPassword || !newPassword) return;
-    addToast({
-      type: 'success',
-      title: 'Security Password Changed',
-      message: 'Your password has been successfully updated.',
-    });
-    setCurrentPassword('');
-    setNewPassword('');
+    if (newPassword.length < 8) { addToast({ type: 'error', title: 'Password too short', message: 'Use at least 8 characters.' }); return; }
+    if (newPassword !== confirmNewPassword) { addToast({ type: 'error', title: 'Passwords do not match', message: 'Confirm your new password correctly.' }); return; }
+    setPasswordBusy(true);
+    try {
+      await changeOwnPassword(currentPassword, newPassword);
+      addToast({ type: 'success', title: 'Password changed', message: 'Your MOVA password has been updated.' });
+      setCurrentPassword(''); setNewPassword(''); setConfirmNewPassword('');
+    } catch (error) {
+      addToast({ type: 'error', title: 'Password change failed', message: error instanceof Error ? error.message : 'Please try again.' });
+    } finally { setPasswordBusy(false); }
   };
 
   return (
@@ -122,7 +127,7 @@ export const ProfilePage: React.FC = () => {
 
           <div className="pt-2">
             <button
-              type="submit"
+              type="submit" disabled={passwordBusy}
               className="py-2.5 px-5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold"
             >
               Save Profile Changes
@@ -151,23 +156,20 @@ export const ProfilePage: React.FC = () => {
 
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">New Password</label>
-              <input
-                type="password"
-                required
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-[#0056FD]"
-              />
+              <input type="password" required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="At least 8 characters" className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-[#0056FD]" />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold text-slate-700 mb-1">Confirm New Password</label>
+              <input type="password" required minLength={8} value={confirmNewPassword} onChange={(e) => setConfirmNewPassword(e.target.value)} placeholder="Re-enter new password" className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-[#0056FD]" />
             </div>
           </div>
 
           <div className="pt-2">
             <button
-              type="submit"
+              type="submit" disabled={passwordBusy}
               className="py-2.5 px-5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold"
             >
-              Update Password
+              {passwordBusy ? 'Updating...' : 'Update Password'}
             </button>
           </div>
         </form>

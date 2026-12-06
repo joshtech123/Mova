@@ -16,7 +16,6 @@ import {
 } from 'lucide-react';
 import { MovaLogo } from './MovaLogo';
 import { useApp } from '../context/AppContext';
-import { requestPasswordReset } from '../lib/supabaseAuth';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -411,45 +410,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {mode === 'forgot_password' && (
           <div className="space-y-4 text-xs">
             <div className="text-center">
-              <h3 className="text-lg font-black text-slate-900">Reset Your Password</h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Enter your registered email to receive a secure reset link.
-              </p>
+              <h3 className="text-lg font-black text-slate-900">Need help accessing your account?</h3>
+              <p className="text-xs text-slate-500 mt-2">MOVA password changes are handled by an administrator after verifying your account details. Contact the MOVA admin team for assistance.</p>
             </div>
-
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Registered email address"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs"
-            />
-
-            <button
-              type="button"
-              onClick={async () => {
-                if (!email.trim()) { setErrorMsg('Enter your registered email address.'); return; }
-                try {
-                  await requestPasswordReset(email.trim());
-                  addToast('success', 'Reset email requested', 'If an account exists for that email, a secure password reset link will arrive shortly.');
-                  setMode('login');
-                } catch (error) {
-                  setErrorMsg(error instanceof Error ? error.message : 'Could not request a password reset.');
-                }
-              }}
-              className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs"
-            >
-              Send Reset Link
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setMode('login')}
-              className="w-full text-center font-bold text-slate-500 hover:underline"
-            >
-              Back to Sign In
-            </button>
+            <button type="button" onClick={() => setMode('login')} className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs">Back to Sign In</button>
           </div>
         )}
       </div>

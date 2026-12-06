@@ -69,7 +69,8 @@ async function identify(req) {
 async function requireAdmin(req) {
   const identity = await identify(req);
   if (identity.error) return identity;
-  if (identity.profile.role !== 'admin' || String(identity.authUser.email || '').toLowerCase() !== 'movadigital87@gmail.com') return { error: 'Administrator access required.', status: 403 };
+  const allowedAdmins = ['movadigital87@gmail.com', 'joshuatemitope77@gmail.com'];
+  if (identity.profile.role !== 'admin' || !allowedAdmins.includes(String(identity.authUser.email || '').toLowerCase())) return { error: 'Administrator access required.', status: 403 };
   return identity;
 }
 
@@ -235,6 +236,21 @@ export default async function handler(req, res) {
         supabase(`/rest/v1/referral_commissions?referrer_user_id=eq.${encodeURIComponent(member.profile.id)}&select=id,referred_user_id,tier,amount_kobo,status,created_at&order=created_at.desc`),
       ]);
       return json(res, 200, { members: members || [], commissions: commissions || [] });
+    }
+
+    if (action === 'admin-update-member-password') {
+      const admin = await requireAdmin(req);
+      if (admin.error) return json(res, admin.status, { error: admin.error });
+      const memberId = String(req.body.memberId || '').trim();
+      const password = String(req.body.password || '');
+      if (!memberId) return json(res, 400, { error: 'Select a member first.' });
+      if (password.length < 8) return json(res, 400, { error: 'Password must be at least 8 characters.' });
+      const target = await supabaseApi(`/auth/v1/admin/users/${encodeURIComponent(memberId)}`, { method: 'PUT', body: { password } });
+      await supabase('/rest/v1/mova_admin_audit_log', { method: 'POST', body: {
+        admin_user_id: admin.profile.id, action: 'admin_member_password_changed', entity_type: 'auth_user', entity_id: memberId,
+        details: { target_email: target?.email || null, changed_by_admin: true },
+      }, prefer: 'return=minimal' });
+      return json(res, 200, { message: 'Member password updated successfully.' });
     }
 
     if (action === 'admin-send-password-reset') {

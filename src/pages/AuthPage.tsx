@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Logo } from '../components/common/Logo';
-import { requestPasswordReset, updateRecoveredPassword } from '../lib/supabaseAuth';
+import { updateRecoveredPassword } from '../lib/supabaseAuth';
 import { Mail, Lock, User, KeyRound, ArrowRight, LoaderCircle, Moon, Sun } from 'lucide-react';
 
 interface AuthPageProps {
@@ -90,18 +90,9 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'login' }) => 
 
   const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) {
-      setError('Please enter your registered email.');
-      return;
-    }
-    setIsSubmitting(true);
-    try {
-      await requestPasswordReset(email.trim());
-      addToast({ type: 'success', title: 'Reset email sent', message: 'If an account exists for that email, Supabase will send a secure password reset link.' });
-      setError('');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not send the reset email.');
-    } finally { setIsSubmitting(false); }
+    addToast({ type: 'info', title: 'Contact MOVA support', message: 'Password recovery is handled directly by a MOVA administrator. Contact the admin team to verify your account and set a new password.' });
+    setMode('login');
+    setCurrentPage('login');
   };
 
   const handleSetNewPassword = async (e: React.FormEvent) => {
@@ -396,28 +387,11 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'login' }) => 
                 </div>
                 <h3 className="font-bold text-slate-900 text-base">Reset Account Password</h3>
                 <p className="text-xs text-slate-500 mt-1">
-                  Enter your email address and we'll dispatch password recovery instructions.
+                  Contact a MOVA administrator to verify your account and help you change your password.
                 </p>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Email address</label>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@example.com"
-                  className="block w-full px-3.5 py-3 border border-slate-200 rounded-2xl text-sm focus:outline-hidden focus:ring-2 focus:ring-[#0056FD]"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl text-sm font-bold text-white bg-[#FF6B00] hover:bg-[#e65c00] shadow-md"
-              >
-                <span>Send Reset Link</span>
-              </button>
+              <button type="submit" className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl text-sm font-bold text-white bg-[#FF6B00] hover:bg-[#e65c00] shadow-md">Contact MOVA Admin</button>
 
               <button
                 type="button"

@@ -73,3 +73,15 @@ export async function updateRecoveredPassword(password: string, accessToken: str
   saveSession(null);
   return result;
 }
+
+
+export async function changeOwnPassword(currentPassword: string, newPassword: string) {
+  const session = getSavedSession();
+  if (!session?.access_token || !session?.user?.email) throw new Error('Please sign in again before changing your password.');
+  if (newPassword.length < 8) throw new Error('New password must be at least 8 characters.');
+  // Re-authenticate to verify the current password before changing it.
+  await request('/auth/v1/token?grant_type=password', {
+    method: 'POST', body: JSON.stringify({ email: session.user.email, password: currentPassword }),
+  });
+  return request('/auth/v1/user', { method: 'PUT', body: JSON.stringify({ password: newPassword }) }, session.access_token);
+}
